@@ -26,27 +26,29 @@ spec = {
     "section_order": ["education", "experience", "skills"],
     "summary": None,
     "entries": [
-        {"entry": "thesis", "bullets": ["thesis:test_bench", "thesis:controllers", "thesis:adaptive", "thesis:paper"]},
+        # design and testing ahead of controls, for now (the user, 2026-12-19); the controls-first version is in git history
+        {"entry": "thesis", "bullets": ["thesis:test_bench", "thesis:controllers", "thesis:paper"]},
         {"entry": "unb_bsce", "bullets": ["unb_bsce:mechatronics", "unb_bsce:coop", "unb_bsce:math_minor"]},
         {"entry": "capstone", "bullets": ["capstone:mechanism", "capstone:load_test"]},
         {"entry": "fuel_transporter", "bullets": ["fuel_transporter:design_firmware"]},
         {"entry": "eng_competitions", "bullets": ["eng_competitions:placings"]},
         {"entry": "unb_ta", "bullets": ["unb_ta:courses"]},
         {"entry": "dti_coop", "bullets": ["dti_coop:traffic_data"]},
-        {"entry": "thermtest_coop", "bullets": ["thermtest_coop:python_scripts", "thermtest_coop:adhesive_rig"]},
+        {"entry": "thermtest_coop", "bullets": ["thermtest_coop:adhesive_rig", "thermtest_coop:prototypes",
+                                                 "thermtest_coop:python_scripts"]},
         {"entry": "bluedrop_coop", "bullets": ["bluedrop_coop:components"]},
         {"entry": "cubesat", "bullets": ["cubesat:recruited"]},
     ],
     "skills": [
-        {"category": "Controls & Test", "items": ["Control systems", "System identification", "Model predictive control",
-                                                   "PID control", "Hardware-in-the-loop testing",
-                                                   "Test bench design"]},
+        {"category": "Design & Analysis", "items": ["SolidWorks", "Fusion 360", "Autodesk Inventor", "GD&T",
+                                                    "Technical drawings", "FEA"]},
+        {"category": "Testing & Prototyping", "items": ["Test bench design", "Hardware-in-the-loop testing",
+                                                        "Sensor integration", "Rapid prototyping", "3D printing",
+                                                        "Laser cutting", "Soldering"]},
         {"category": "Programming", "items": ["Python", "NumPy / pandas", "MATLAB", "Simulink", "Embedded C firmware",
                                               "STM32", "I2C/SPI/UART", "Git"]},
-        {"category": "Design & Software", "items": ["SolidWorks", "Fusion 360", "Autodesk Inventor", "GD&T",
-                                                    "Technical drawings", "FEA", "20-sim"]},
-        {"category": "Fabrication & Hardware", "items": ["Sensor integration", "Soldering", "Rapid prototyping", "3D printing",
-                                                         "Laser cutting"]},
+        {"category": "Controls & Modelling", "items": ["Control systems", "System identification",
+                                                       "Model predictive control", "PID control", "20-sim"]},
         {"category": "AI", "items": ["AI-assisted engineering with Claude Code: specifying, directing and verifying AI-written code and analysis"]},
     ],
 }
@@ -85,6 +87,10 @@ three = [ctx["bullets"][k]["text_latex"] for k in ("unb_bsce:mechatronics", "unb
 block = "".join(f"        \\item {t}\n" for t in three)
 assert block in tex
 tex = tex.replace(block, "        \\item " + "; ".join(three) + "\n")
+# the site address sits in the class's phone slot, which prints plain text: make it a link
+site = "phone={dclemen1.github.io}"
+assert site in tex
+tex = tex.replace(site, r"phone={\href{https://dclemen1.github.io}{dclemen1.github.io}}")
 r = tailor.compile_tex(tex, OUT)
 print(r)
 fam_ok = {s["canonical"].lower() for s in bank if s["status"] == "familiar"}
