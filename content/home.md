@@ -1,5 +1,5 @@
 ---
-title: Derek Clement - engineering portfolio
+title: Derek Clement - Engineering Portfolio
 description: Mechatronics and controls engineering graduate student finishing an MScE at the University of New Brunswick: test benches, system identification and controller design.
 intro: Mechatronics and controls engineering graduate student finishing an MScE (Master of Science in Engineering) at the University of New Brunswick. I build test benches, identify the hardware on them, and design the controllers that run it.
 footer: Built using Claude.

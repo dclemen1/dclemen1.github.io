@@ -43,7 +43,7 @@ A value starting with `DRAFT:` is Claude's wording. Rewrite the text, then delet
 
 - A blank line starts a new paragraph.
 - `## Heading` and `### Smaller heading`.
-- Capitalization: sentence case everywhere: page titles, card titles, headings, captions and labels. Capitalize only the first word and proper names: "Hand force manipulandum", "How it works". Proper names keep their capitals: product names (Passport Mini Editor, Root Locus), organizations (UNB, Fender), languages and tools (Python, STM32). Cite the formal title of a thesis or paper exactly as it was published.
+- Capitalization: sentence case everywhere: page titles, card titles, headings, captions and labels. Capitalize only the first word and proper names: "Hand force manipulandum", "How it works". Proper names keep their capitals: product names (Passport Mini Editor, Root Locus), organizations (UNB, Fender), languages and tools (Python, STM32). Cite the formal title of a thesis or paper exactly as it was published. One exception, by choice: the home page title is "Derek Clement - Engineering Portfolio".
 - `- item` for a bullet list.
 - `**bold**`, `*italic*`, `` `code` ``.
 - Links: `[text](https://example.com)`. To another page here, link the .md file: `[Root Locus](root-locus.md)`.
