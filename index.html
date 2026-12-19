@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<!-- Built from content/home.md by tools/build.py. Edit that file, not this one: this one is overwritten. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Derek Clement - engineering portfolio</title>
+  <meta name="description" content="Mechatronics and controls engineering graduate student finishing an MScE at the University of New Brunswick: test benches, system identification and controller design.">
+  <link rel="canonical" href="https://dclemen1.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Derek Clement">
+  <meta property="og:title" content="Derek Clement - engineering portfolio">
+  <meta property="og:description" content="Mechatronics and controls engineering graduate student finishing an MScE at the University of New Brunswick: test benches, system identification and controller design.">
+  <meta property="og:url" content="https://dclemen1.github.io/">
+  <meta property="og:image" content="https://dclemen1.github.io/assets/img/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/img/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="inner">
+      <a class="site-name" href="index.html">Derek Clement</a>
+      <nav class="site-nav">
+        <a href="index.html#projects" aria-current="page">Projects</a>
+        <a href="about.html">About</a>
+        <a href="assets/resume.pdf">Resume (PDF)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Derek Clement</h1>
+      <p class="lede">Mechatronics and controls engineering graduate student finishing an MScE (Master of Science in Engineering) at the University of New Brunswick. I build test benches, identify the hardware on them, and design the controllers that run it.</p>
+      <p class="links">
+        <a href="https://github.com/dclemen1">GitHub</a>
+        <a href="https://www.linkedin.com/in/derekclement154">LinkedIn</a>
+        <a href="mailto:dclement154@gmail.com">Email</a>
+        <a href="assets/resume.pdf">Resume (PDF)</a>
+      </p>
+    </section>
+
+    <h2 class="section-title" id="projects">Projects</h2>
+    <div class="cards">
+
+      <!-- 1 -->
+      <article class="card">
+        <div class="thumb"><img src="assets/img/winch/bench.jpg" alt=""></div>
+        <div class="body">
+          <ul class="tags"><li>System identification</li><li>Test &amp; validation</li><li>Python</li></ul>
+          <h3><a href="projects/winch-drivetrain.html">Winch test bench: drivetrain characterization</a></h3>
+          <p>A test bench for my thesis winch, and the measurements behind its model: motor constants, friction, breakaway, backlash and dynamics, each with its uncertainty, checked against runs the fit never saw.</p>
+        </div>
+      </article>
+
+      <!-- 2 -->
+      <article class="card">
+        <div class="thumb"><img src="assets/img/mpc/hardware-step.png" alt=""></div>
+        <div class="body">
+          <ul class="tags"><li>System identification</li><li>MPC</li><li>MATLAB</li></ul>
+          <h3><a href="projects/mpc-dc-motor.html">Model predictive control of a DC motor</a></h3>
+          <p>Identified a small DC motor from pseudo-random tests, then ran a model predictive controller on it in real time, with MATLAB in the loop and an Arduino as the I/O.</p>
+        </div>
+      </article>
+
+      <!-- 3 -->
+      <article class="card">
+        <div class="thumb"><img src="assets/img/hfm/assembly.jpg" alt=""></div>
+        <div class="body">
+          <ul class="tags"><li>Mechanical design</li><li>Hydraulics</li><li>Sensors</li><li>Testing</li></ul>
+          <h3><a href="projects/hand-force-manipulandum.html">Hand force manipulandum</a></h3>
+          <p>A hand-held device for UNB's Institute of Biomedical Engineering that measures each finger's force and position against a tunable hydraulic resistance, and streams the data over Bluetooth to a PC. Senior design capstone; I led the mechanism.</p>
+        </div>
+      </article>
+
+      <!-- 4 -->
+      <article class="card">
+        <div class="thumb"><img src="assets/img/fuel-transporter/lab-side.jpg" alt=""></div>
+        <div class="body">
+          <ul class="tags"><li>Mechatronics</li><li>Embedded C</li><li>Competition</li></ul>
+          <h3><a href="projects/fuel-transporter.html">Harvest fuel transporter</a></h3>
+          <p>A remote-controlled robot that vacuums fuel cells (small balls) off the floor, drops them into a container it holds in a servo claw, and lifts the full container onto its base. Built with one teammate for a mechatronics competition; placed 2nd of 8.</p>
+        </div>
+      </article>
+
+      <!-- 5 -->
+      <article class="card">
+        <div class="thumb"><img src="assets/img/ball-launcher/isometric.jpg" alt=""></div>
+        <div class="body">
+          <ul class="tags"><li>CAD</li><li>Engineering drawings</li><li>Machine design</li></ul>
+          <h3><a href="projects/ball-launcher.html">Automatic ball launcher</a></h3>
+          <p>A tennis-ball launcher for a senior client's dog, designed with a sensor interlock and a gentle launch so it can't hurt him. I made the 23-sheet drawing package.</p>
+        </div>
+      </article>
+
+    </div>
+
+    <h2 class="section-title" id="ai">Built with AI</h2>
+    <p class="section-intro">Software I conceived, designed and tested, with the code written by Claude, Anthropic's AI model. Each page says exactly which parts were mine.</p>
+    <div class="cards">
+
+      <!-- 1 -->
+      <article class="card">
+        <div class="thumb"><img src="assets/img/passport/editor.png" alt=""></div>
+        <div class="body">
+          <ul class="tags"><li>USB protocol analysis</li><li>Test design</li><li>JavaScript</li></ul>
+          <h3><a href="projects/passport-mini-editor.html">Passport Mini Editor</a></h3>
+          <p>A replacement for Fender's discontinued FUSE amp editor, built by reverse-engineering the amp's USB protocol from captured traffic. It finds a song's guitar tone among ~8,800 community presets and loads it onto the amp in one click.</p>
+        </div>
+      </article>
+
+      <!-- 2 -->
+      <article class="card">
+        <div class="thumb"><img src="assets/img/root-locus/game.png" alt=""></div>
+        <div class="body">
+          <ul class="tags"><li>Control design</li><li>Simulation</li><li>JavaScript</li></ul>
+          <h3><a href="projects/root-locus.html">Root Locus</a></h3>
+          <p>A programming game where every crop is a control system. Players write Python-like scripts that keep six kinds of dynamic plant on their setpoints, learning control from on-off switching to the Smith predictor along the way.</p>
+        </div>
+      </article>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <span>© 2026 Derek Clement</span>
+      <span>Built using Claude.</span>
+    </div>
+  </footer>
+</body>
+</html>

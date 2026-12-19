@@ -1,0 +1,353 @@
+/* Portfolio site: one stylesheet for every page. No external fonts, scripts or trackers. */
+
+:root {
+  --ink: #1b1f24;
+  --muted: #5b6470;
+  --bg: #fafaf8;
+  --surface: #ffffff;
+  --line: #e2e4e7;
+  --accent: #1f5f8b;
+  --accent-soft: #e8f0f6;
+
+  /* Work-in-progress markers: these must all be gone before the site is published. */
+  --draft-bg: #fff6dc;
+  --draft-line: #d39b00;
+  --draft-ink: #6b4b00;
+  --todo-bg: #eef1f5;
+  --todo-line: #7d8a9a;
+  --slot-line: #b9c0c8;
+
+  --radius: 10px;
+  --measure: 70ch;
+  --wide: 1080px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "SFMono-Regular", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e6e8eb;
+    --muted: #a2abb6;
+    --bg: #14171b;
+    --surface: #1b1f24;
+    --line: #2d333b;
+    --accent: #7db4dc;
+    --accent-soft: #1d2a35;
+    --draft-bg: #3a2f12;
+    --draft-line: #c99400;
+    --draft-ink: #f3d68a;
+    --todo-bg: #1f262e;
+    --todo-line: #6b7988;
+    --slot-line: #4a535e;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+a { color: var(--accent); text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+
+img, video { max-width: 100%; height: auto; display: block; border-radius: var(--radius); }
+/* Tall (portrait) videos: fit them on screen, centred, instead of spanning the full width. */
+figure video { max-height: min(70vh, 36rem); width: auto; margin: 0 auto; }
+
+h1, h2, h3 { line-height: 1.25; font-weight: 650; letter-spacing: -0.01em; }
+h1 { font-size: 2.1rem; margin: 0 0 0.4rem; }
+h2 { font-size: 1.35rem; margin: 2.2rem 0 0.6rem; }
+h3 { font-size: 1.1rem; margin: 1.6rem 0 0.4rem; }
+
+code { font-family: var(--mono); font-size: 0.92em; }
+
+/* ---------- Header and footer ---------- */
+
+.site-header {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.site-header .inner {
+  max-width: var(--wide);
+  margin: 0 auto;
+  padding: 0.9rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.site-name {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.site-nav { display: flex; gap: 1.25rem; }
+.site-nav a { color: var(--muted); text-decoration: none; font-size: 0.95rem; }
+.site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--ink); }
+.site-nav a[aria-current="page"] { font-weight: 600; }
+
+.site-footer {
+  border-top: 1px solid var(--line);
+  margin-top: 4rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.site-footer .inner {
+  max-width: var(--wide);
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 2.5rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* ---------- Page bodies ---------- */
+
+main { max-width: var(--wide); margin: 0 auto; padding: 0 1.25rem; }
+
+.hero { padding: 3.5rem 0 2rem; max-width: var(--measure); }
+.hero .lede { font-size: 1.2rem; color: var(--muted); margin: 0.4rem 0 1rem; }
+.hero .links { display: flex; gap: 1.25rem; flex-wrap: wrap; font-size: 0.95rem; }
+
+.section-title {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 2.5rem 0 1rem;
+}
+
+/* Project cards on the home page */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.25rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.card .thumb { aspect-ratio: 16 / 9; background: var(--accent-soft); }
+.card .thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+.card .thumb.media-slot { margin: 0; border-radius: 0; border-width: 0 0 1px; min-height: 0; }
+.card .body { padding: 1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.45rem; flex: 1; }
+.card h3 { margin: 0; font-size: 1.1rem; }
+.card h3 a { color: var(--ink); text-decoration: none; }
+.card h3 a::after { content: ""; position: absolute; inset: 0; }   /* whole card clickable */
+.card { position: relative; }
+.card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+.card .draft, .card .todo { position: relative; z-index: 1; margin: 0.2rem 0 0; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+.tags li {
+  font-size: 0.75rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* Project pages */
+.project { max-width: var(--measure); margin: 0 auto; padding-top: 2.5rem; }
+.project .kicker { color: var(--muted); font-size: 0.9rem; margin: 0 0 0.5rem; }
+.project .kicker a { color: var(--muted); }
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 1.25rem 0 1.5rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 0.95rem;
+}
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; }
+.project ul { padding-left: 1.2rem; }
+.project li { margin: 0.3rem 0; }
+figure { margin: 1.5rem 0; }
+figcaption { color: var(--muted); font-size: 0.88rem; margin-top: 0.4rem; }
+.figure-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin: 1.5rem 0; align-items: start; }
+.figure-row figure { margin: 0; }
+.disclaimer { color: var(--muted); font-size: 0.88rem; font-style: italic; }
+.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; font-size: 0.95rem; }
+
+/* ---------- Work-in-progress markers (remove before publishing) ---------- */
+
+/* Text written by Claude, waiting for Derek's own rewrite. */
+.draft {
+  background: var(--draft-bg);
+  border: 2px dashed var(--draft-line);
+  border-radius: var(--radius);
+  padding: 2.1rem 1.1rem 0.6rem;
+  margin: 1rem 0;
+  position: relative;
+}
+.draft::before {
+  content: "DRAFT - Claude's wording, not mine yet. Rewrite before publishing.";
+  position: absolute;
+  top: 0.45rem;
+  left: 1.1rem;
+  right: 1.1rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--draft-ink);
+}
+.draft > :first-child { margin-top: 0; }
+.card .draft { padding: 1.7rem 0.7rem 0.5rem; }
+.card .draft::before { content: "DRAFT - not my words yet"; left: 0.7rem; }
+.card .draft p { color: var(--ink); }
+
+/* Empty slot: Derek writes this from scratch. */
+.slot {
+  border: 2px dashed var(--slot-line);
+  border-radius: var(--radius);
+  padding: 0.8rem 1.1rem;
+  margin: 1rem 0;
+  color: var(--muted);
+  font-style: italic;
+}
+.slot::before { content: "TO WRITE: "; font-style: normal; font-weight: 700; font-size: 0.75rem; letter-spacing: 0.04em; }
+
+/* Notes and checklists for Derek; delete the whole box when done. */
+.todo {
+  background: var(--todo-bg);
+  border-left: 4px solid var(--todo-line);
+  border-radius: 6px;
+  padding: 0.8rem 1.1rem;
+  margin: 1.5rem 0;
+  font-size: 0.92rem;
+}
+.todo::before {
+  content: "Note to self - delete this box before publishing";
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.35rem;
+}
+.todo ul { margin: 0.3rem 0; padding-left: 1.2rem; }
+
+/* Photo or video still to add. */
+.media-slot {
+  display: block;
+  align-content: center;   /* vertical centring of block content (modern browsers) */
+  text-align: center;
+  min-height: 220px;
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+  border: 2px dashed var(--slot-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.media-slot.small { min-height: 140px; }
+.card .media-slot { font-size: 0.8rem; padding: 0.75rem; }
+
+/* Site-wide banner while anything is unfinished. */
+.wip-banner {
+  background: var(--draft-line);
+  color: #1b1f24;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.35rem 1rem;
+}
+
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  h1 { font-size: 1.7rem; }
+  .facts { grid-template-columns: 1fr; }
+  .facts dt { margin-top: 0.4rem; }
+}
+
+@media print {
+  .site-nav, .wip-banner, .pager { display: none; }
+  body { background: #fff; color: #000; }
+}
+
+/* One-line explanation under a section heading on the home page. */
+.section-intro { margin: -0.4rem 0 1.2rem; color: var(--muted); max-width: 46rem; }
+
+/* About page photo: floats beside the intro; its alt text is not shown as a caption */
+figure:has(img[src$="headshot.jpg"]) { float: right; width: 11rem; margin: 0.25rem 0 1rem 1.5rem; }
+figure:has(img[src$="headshot.jpg"]) img { border-radius: 8px; }
+figure:has(img[src$="headshot.jpg"]) figcaption { display: none; }
+@media (max-width: 34rem) { figure:has(img[src$="headshot.jpg"]) { float: none; margin: 0 auto 1rem; } }
+
+/* 3D model viewer: the [model: …] marker (Google <model-viewer>). Caption as for pictures. */
+figure.model model-viewer {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  max-height: 75vh;
+  /* light grey in both themes: the model's dark printed parts disappear on a dark page */
+  background: radial-gradient(ellipse at 50% 40%, #f4f5f7 0%, #dfe2e6 100%);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  --poster-color: transparent;
+  --progress-bar-color: var(--accent);
+}
+figure.model model-viewer:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 34rem) { figure.model model-viewer { aspect-ratio: 1 / 1; } }
+
+/* Embedded page: the [embed: …] marker. The box is wider than the text column on a computer, so a game's
+   editor and scope fit side by side, while the caption keeps the column's width. It shows a still and a
+   "Try it" button until pressed, and a note instead on a phone. */
+.embed-frame {
+  /* wider than the text column, centred on it; short screens narrow it so it fits their height */
+  position: relative;
+  width: min(1040px, 100vw - 2.5rem, 85vh * 1.6);
+  margin-left: 50%;
+  transform: translateX(-50%);
+  aspect-ratio: 16 / 10;
+  background: #0b1418;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.embed-frame img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: left top; border-radius: 0; opacity: 0.55;
+}
+.embed-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.embed-start {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  padding: 0.7rem 1.6rem; border-radius: 999px;
+  background: #7dffb0; color: #0b1418; font-weight: 650; font-size: 1.1rem; text-decoration: none;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+}
+.embed-start:hover, .embed-start:focus-visible { background: #a6ffc9; outline: 2px solid #fff; outline-offset: 3px; }
+.embed-narrow {
+  display: none; position: absolute; left: 0; right: 0; bottom: 0; margin: 0;
+  padding: 0.7rem 1rem; background: rgba(11, 20, 24, 0.85); color: #d7e6e0; font-size: 0.9rem; text-align: center;
+}
+@media (max-width: 47.99rem) {
+  .embed-frame { aspect-ratio: 4 / 3; }
+  .embed-start { display: none; }
+  .embed-narrow { display: block; }
+}

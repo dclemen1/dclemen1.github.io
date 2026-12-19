@@ -1,0 +1,44 @@
+/* Title screen, Settings, Credits, walkthrough and the top bar's paused note (WP-11). Every rule here
+   names a part of the interface by element or role; colours come from the shared variables only. */
+
+/* paused note in the top bar */
+.readout .frozen { margin-left: 10px; letter-spacing: 0.06em; text-transform: uppercase; font-size: 11px; color: var(--muted); }
+.readout .frozen[hidden] { display: none; }
+
+/* title screen */
+.title-screen { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: rgba(5, 10, 12, 0.78); }
+.title-screen[hidden] { display: none; }
+.title-box { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 34px 56px 38px; background: var(--panel); border: 1px solid var(--grid); border-radius: 6px; min-width: 360px; }
+.title-name { margin: 0; font-size: 44px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+.title-tagline { margin: 0 0 22px; color: var(--muted); font-size: 14px; }
+.title-menu { display: flex; flex-direction: column; gap: 8px; width: 220px; }
+.title-btn { padding: 8px 14px; font-size: 15px; }
+
+/* Settings and Credits panels sit above the title screen */
+.menu-panel { z-index: 80; }
+.modal-panel.panel-small { width: min(520px, 90vw); height: auto; max-height: 86vh; }
+.panel-text { padding: 14px 18px 18px; }
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.setting-label { display: flex; flex-direction: column; gap: 2px; }
+.setting-note { color: var(--muted); font-size: 12px; }
+h3.setting-head { margin: 18px 0 4px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.sound-row { margin-top: 10px; display: grid; grid-template-columns: 1fr 140px 44px 70px; }
+.sound-row input[type=range] { width: 100%; }
+.sound-val { color: var(--muted); font-size: 12px; text-align: right; }
+.sound-row .btn.on { background: transparent; border-color: var(--warn); color: var(--warn); }
+.credits { margin: 0; }
+.credits dt { margin-top: 12px; font-weight: 600; }
+.credits dt:first-child { margin-top: 0; }
+.credits dd { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+
+/* walkthrough: a full-screen layer that blocks the game; the ring dims everything outside it */
+.wt { position: fixed; inset: 0; z-index: 60; }
+.wt[hidden] { display: none; }
+.wt-ring { position: fixed; border: 2px solid var(--setpoint); border-radius: 4px; box-shadow: 0 0 0 9999px rgba(5, 10, 12, 0.68); pointer-events: none; }
+.wt-card { position: fixed; width: 340px; padding: 14px 16px 12px; background: var(--panel); border: 1px solid var(--muted); border-radius: 4px; }
+.wt-count { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.wt-title { margin: 2px 0 6px; font-size: 15px; font-weight: 600; }
+.wt-text { margin: 0 0 12px; font-size: 13px; line-height: 1.5; }
+.wt-actions { display: flex; justify-content: space-between; gap: 8px; }
+.wt-actions [hidden] { display: none; }
+.wt-actions .primary { margin-left: auto; }

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<!-- Built from content/projects/passport-mini-editor.md by tools/build.py. Edit that file, not this one: this one is overwritten. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Passport Mini Editor - Derek Clement</title>
+  <meta name="description" content="An editor for the Fender Passport Mini amp, built by reverse-engineering its USB protocol, that loads a song&#x27;s guitar tone from about 8,800 community presets in one click.">
+  <link rel="canonical" href="https://dclemen1.github.io/projects/passport-mini-editor.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Derek Clement">
+  <meta property="og:title" content="Passport Mini Editor - Derek Clement">
+  <meta property="og:description" content="An editor for the Fender Passport Mini amp, built by reverse-engineering its USB protocol, that loads a song&#x27;s guitar tone from about 8,800 community presets in one click.">
+  <meta property="og:url" content="https://dclemen1.github.io/projects/passport-mini-editor.html">
+  <meta property="og:image" content="https://dclemen1.github.io/assets/img/passport/editor.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../assets/img/icon-192.png">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="inner">
+      <a class="site-name" href="../index.html">Derek Clement</a>
+      <nav class="site-nav">
+        <a href="../index.html#projects">Projects</a>
+        <a href="../about.html">About</a>
+        <a href="../assets/resume.pdf">Resume (PDF)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="project">
+      <p class="kicker"><a href="../index.html#ai">&larr; Built with AI</a></p>
+      <h1>Passport Mini Editor</h1>
+      <p class="lede">Reverse-engineering an amp's USB protocol to replace a discontinued app.</p>
+
+      <dl class="facts">
+        <dt>When</dt><dd>2026 (personal project)</dd>
+        <dt>Built with</dt><dd>Wireshark and USBPcap, Python, JavaScript with WebHID</dd>
+        <dt>Code by</dt><dd>Claude (Anthropic's AI model), directed and tested by me</dd>
+      </dl>
+      <figure><img src="../assets/img/passport/editor.png" alt="The editor in demo mode, on settings recorded from the amp: the signal chain across the top (overdrive, amp, chorus, tape delay switched off, plate reverb), sliders for the amp and each effect, and the amp&#x27;s 24 presets on the left" loading="lazy"><figcaption>The editor in demo mode, on settings recorded from the amp: the signal chain across the top (overdrive, amp, chorus, tape delay switched off, plate reverb), sliders for the amp and each effect, and the amp&#x27;s 24 presets on the left</figcaption></figure>
+      <h2>The problem</h2>
+      <p>The Fender Passport Mini is a small modelling guitar amp, set up from a PC over USB with Fender's FUSE app. Fender discontinued FUSE in 2020. It still runs but needs Microsoft Silverlight, and its online preset library is gone. I wanted a modern editor, and above all a quick way to get the tone for a song I want to play.</p>
+      <h2>Reverse-engineering the protocol</h2>
+      <ul>
+        <li>Opened the amp to identify the hardware: an STM32F103 microcontroller handling USB and a Freescale DSP56725 doing the audio. The amp shows up as a USB HID control interface (64-byte reports) plus USB audio.</li>
+        <li>Recorded FUSE talking to the amp with Wireshark and USBPcap, one labelled action per recording: 19 capture sessions covering the handshake, the full settings dump, front-panel events, every command FUSE sent, and sweeps of every control.</li>
+        <li>Result: a documented protocol, a close variant of Fender's Mustang v1 protocol, with FUSE's full packet for 53 of the amp's 54 amp and effect models. Every claim in the protocol document names the capture that shows it.</li>
+        <li>Clean-room approach: the protocol was learned from traffic only, never by decompiling FUSE. An open-source, GPL-licensed editor for related amps was used only as a source of facts, restated and never copied.</li>
+      </ul>
+      <h2>Writing to the amp safely</h2>
+      <p>The tools send only packets whose format appeared in a FUSE capture, and never firmware traffic. Every write test reads the change back from the amp. The first test sent 264 commands, all acknowledged. The first save-and-restore test wrote 26 presets, and every one read back exactly. The editor backs up all 24 of the amp's presets before the first save of each session.</p>
+      <h2>The editor</h2>
+      <p>A web app for Chrome or Edge using WebHID (the browser's interface to USB devices), in plain JavaScript, served locally.</p>
+      <ul>
+        <li>Live editing with sliders for the amp and its four effects, with changes read back from the amp.</li>
+        <li>Song search over a community archive of about 9,900 FUSE presets made for Fender's Mustang amps. A survey of the archive showed that 86.5% use only models the Passport has, so they convert directly. The index holds 8,843 entries, and a search takes about 20 ms.</li>
+        <li>Forgiving search shaped by real use. It tolerates typos ("Reptillia" finds "Reptilia") and run-together words ("acdc" finds "AC/DC"), and it shows why each result matched.</li>
+        <li>Try a preset live, save it to one of the amp's 24 slots, and back up or restore all of them.</li>
+        <li>Every session is logged, packets and actions both, so bugs can be diagnosed from the log. A failed connect after power-on was traced to the amp's empty answer to the first hello. A capture of FUSE meeting the same empty answer confirmed the fix. The same logs exposed leaked event listeners that made the interface flicker.</li>
+      </ul>
+      <h2>My role</h2>
+      <p>I opened the amp, set up the capture rig, traced an early detection failure to a faulty USB cable, and ran every capture and every test on the amp. I set the safety rule: send the amp only commands that FUSE itself had sent. I made the product decisions too: song tones first, my own code rather than building on the GPL project, and sliders instead of knobs. The decoding, tools and editor code were written by Claude, Anthropic's AI model, within that rule, and each step was confirmed on the amp before the next was built on it.</p>
+      <h2>Status</h2>
+      <p>Editing, song search, save, backup and restore all work on the amp (November 2026). Next: building a preset when the library has none.</p>
+      <h2>Skills</h2>
+      <p>USB protocol analysis (Wireshark, USBPcap, HID), embedded hardware identification, test design with read-back verification, WebHID and JavaScript, Python tooling, directing AI-built software and reviewing it.</p>
+      <p class="disclaimer">Not affiliated with or endorsed by Fender.</p>
+
+      <nav class="pager">
+        <a href="ball-launcher.html">← Automatic ball launcher</a>
+        <a href="root-locus.html">Root Locus →</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <span>© 2026 Derek Clement</span>
+      <a href="../index.html#projects">All projects</a>
+    </div>
+  </footer>
+</body>
+</html>

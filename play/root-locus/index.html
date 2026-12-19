@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Root Locus</title>
+  <link rel="stylesheet" href="vendor/codemirror/codemirror.min.css">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/editor.css">
+  <link rel="stylesheet" href="css/menus.css">
+</head>
+<body>
+  <div id="app">
+    <header id="topbar"></header>
+    <section id="editor" class="panel"></section>
+    <section id="plot" class="panel"></section>
+    <section id="console" class="panel"></section>
+    <section id="scope" class="panel"></section>
+  </div>
+
+  <div id="modal-catalog" class="modal" hidden>
+    <div class="modal-panel" role="dialog" aria-label="Catalog">
+      <div class="modal-head"><h2>Catalog</h2><button type="button" class="btn modal-close">Close</button></div>
+      <div class="modal-body"></div>
+    </div>
+  </div>
+  <div id="modal-guide" class="modal" hidden>
+    <div class="modal-panel" role="dialog" aria-label="Field Guide">
+      <div class="modal-head"><h2>Field Guide</h2><button type="button" class="btn modal-close">Close</button></div>
+      <div class="modal-body"></div>
+    </div>
+  </div>
+
+  <pre id="boot-error"></pre>
+
+  <script src="vendor/codemirror/codemirror.min.js"></script>
+  <script src="vendor/codemirror/mode/python/python.min.js"></script>
+  <script src="vendor/codemirror/addon/edit/matchbrackets.min.js"></script>
+  <script src="vendor/codemirror/addon/edit/closebrackets.min.js"></script>
+  <script src="vendor/codemirror/addon/selection/active-line.min.js"></script>
+  <script src="vendor/codemirror/addon/comment/comment.min.js"></script>
+  <script src="vendor/katex/katex.min.js"></script>
+  <script>
+    window.addEventListener('error', function (e) {
+      var box = document.getElementById('boot-error');
+      if (box) box.textContent += (e.message || 'Script error') + (e.filename ? ' at ' + e.filename + ':' + e.lineno : '') + '\n';
+    });
+  </script>
+  <script type="module" src="js/ui/main.js"></script>
+</body>
+</html>

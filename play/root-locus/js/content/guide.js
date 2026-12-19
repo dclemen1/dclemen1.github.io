@@ -1,0 +1,632 @@
+// Field Guide pages (design.md section 10): the reference pages for the language, the script API and the
+// species, the Theory pages, and the 21 lessons of the ladder, which come from content/lessons.js. Pages are
+// data. Each body is light markdown: headings, paragraphs, bullet lists, fenced code, inline code, `$...$`
+// and `$$` maths, and links to other pages written [text](#page-id). A fenced block whose only line is
+// `# figure <name>` draws a root-locus figure from ui/locus.js. A fenced block whose first line is `# run`
+// is a complete script that runs in the game with the unlocks its page has; content.guide.test.js compiles
+// and runs every one of them.
+
+import { LESSONS, LESSON_PARTS } from './lessons.js';
+
+/** Sections of the page list, in the order the Guide shows them. */
+export const SECTIONS = Object.freeze(['Lessons', 'Theory', 'Language', 'Functions', 'Species']);
+
+export { LESSON_PARTS };
+
+const md = (...lines) => lines.join('\n');
+
+// ---------------------------------------------------------------------------------------------------------
+// Lessons (design.md section 8.1): one page each, built from content/lessons.js
+// ---------------------------------------------------------------------------------------------------------
+
+/** A lesson page. Its body is the four parts under their headings; the view draws the page from `lesson`. */
+const lessonPage = (x) => ({
+  id: x.id, title: x.title, requires: x.requires, lesson: x,
+  body: LESSON_PARTS.map(([key, heading]) => `## ${heading}\n${x[key]}`).join('\n\n'),
+});
+
+// ---------------------------------------------------------------------------------------------------------
+// Theory (design.md section 10): steady-state error and the root locus, each page with the plant it needs
+// ---------------------------------------------------------------------------------------------------------
+
+const THEORY = [
+  {
+    id: 'theory-offset', title: 'Steady-state error', requires: 'brimcup',
+    body: md(
+      "Once a loop has settled, the error left is its steady-state error, or offset. Under proportional",
+      "control, $u = u_0 + K_p e$, it depends on what pushes the plant off the line and on how many",
+      "integrators the plant holds: its type.",
+      "",
+      "- Type 0 plants settle under a steady drive: the Lagwort, the Droopbell, the Springbean and the",
+      "  Echovine. A Lagwort settles off the line by $(r - x_{\\text{amb}} - K u_0) / (1 + K K_p)$, which is zero",
+      "  only when the bias suits its plant gain $K$.",
+      "- Type 1 plants integrate: the Brimcup. A change of setpoint leaves no offset, because the cup holds",
+      "  whatever level it reaches. A steady load $d$ does leave one,",
+      "  $(d - k_{\\text{in}} u_0) / (k_{\\text{in}} K_p)$, unless the bias supplies the load.",
+      "",
+      "$$",
+      "\\begin{array}{l|c|c} & \\text{setpoint change} & \\text{steady load} \\\\ \\hline",
+      "\\text{type 0} & \\text{offset} & \\text{offset} \\\\",
+      "\\text{type 1} & \\text{none} & \\text{offset} \\end{array}",
+      "$$",
+      "",
+      "A bias is feedforward: it removes an offset only when it is right. An integrator in the controller",
+      "removes both kinds on any plant, as long as the loop stays stable. That is what",
+      "[Integral action](#integral) adds.",
+    ),
+  },
+  {
+    id: 'theory-locus', title: 'Poles and the root locus', requires: 'droopbell',
+    body: md(
+      "A linear plant's motion is a sum of modes, each like $e^{st}$ for a number $s$ called a pole: a root of",
+      "its characteristic equation. A pole's real part says how fast its mode dies away (left of the imaginary",
+      "axis) or grows (right of it); its imaginary part says how fast the mode swings. A loop is stable when",
+      "all its poles lie in the left half-plane.",
+      "",
+      "Feedback moves the poles. Under proportional control a Lagwort's one pole moves from $-1/\\tau$ to",
+      "$-(1 + K K_p)/\\tau$: more gain settles faster and, on paper, never makes the loop unstable. What limits",
+      "its gain is sampling, which these pictures leave out.",
+      "",
+      "The path the poles trace as the loop gain $K K_p$ rises from 0 is the root locus. A Droopbell's three",
+      "lags put three poles at $-1/\\tau$, and under proportional control",
+      "",
+      "$$",
+      "(\\tau s + 1)^3 + K K_p = 0",
+      "$$",
+      "",
+      "```",
+      "# figure droopbell",
+      "```",
+      "",
+      "The crosses are the plant's own poles, and the arrows point the way the gain rises. The poles leave",
+      "$-1/\\tau$ along three straight lines. Two of them cross the imaginary axis at $s = \\pm j \\sqrt{3} / \\tau$",
+      "when $K K_p = 8$, the ultimate gain of [Droop](#droop): there the loop swings for ever, and past it the",
+      "swings grow.",
+    ),
+  },
+  {
+    id: 'theory-ringing', title: 'Poles of a ringing plant', requires: 'springbean',
+    body: md(
+      "A Springbean's two poles sit at $s = -\\zeta \\omega_n \\pm j \\omega_n \\sqrt{1 - \\zeta^2}$, close to the",
+      "imaginary axis because $\\zeta$ is small. Under proportional control",
+      "",
+      "$$",
+      "s^2 + 2 \\zeta \\omega_n s + \\omega_n^2 (1 + K K_p) = 0",
+      "$$",
+      "",
+      "```",
+      "# figure springbean",
+      "```",
+      "",
+      "The poles move straight up. Their real part, $-\\zeta \\omega_n$, the rate at which a swing dies away,",
+      "stays put, while the swings get faster. A pole's damping ratio is the cosine of its angle from the",
+      "negative real axis, so it falls as the poles climb, to $\\zeta / \\sqrt{1 + K K_p}$. This is",
+      "[Ringing](#ringing) in a picture.",
+      "",
+      "Derivative action on the measurement, $-K_d \\dot{y}$, adds a term",
+      "",
+      "$$",
+      "s^2 + (2 \\zeta \\omega_n + \\omega_n^2 K K_d) s + \\omega_n^2 (1 + K K_p) = 0",
+      "$$",
+      "",
+      "that moves the pair left, away from the axis: real damping, as in [Derivative action](#derivative).",
+    ),
+  },
+  {
+    id: 'theory-unstable', title: 'Poles of an unstable plant', requires: 'teeterstalk',
+    body: md(
+      "A Teeterstalk's two poles sit at $s = \\pm a$. The one at $+a$, in the right half-plane, is why it falls",
+      "by itself. With $u = -K_p y$,",
+      "",
+      "$$",
+      "s^2 + (k K_p - a^2) = 0",
+      "$$",
+      "",
+      "```",
+      "# figure teeterstalk",
+      "```",
+      "",
+      "The poles move toward each other along the real axis and meet at 0 when $k K_p = a^2$; below that, one",
+      "stays on the right and the stalk falls. Above it they sit on the imaginary axis at",
+      "$\\pm j \\sqrt{k K_p - a^2}$: an undamped spring, which any delay in the loop tips into growing swings.",
+      "Derivative action, $-K_d \\dot{y}$, adds a term",
+      "",
+      "$$",
+      "s^2 + k K_d s + (k K_p - a^2) = 0",
+      "$$",
+      "",
+      "that moves the pair into the left half-plane, to real part $-k K_d / 2$ while they are complex. See",
+      "[Unstable plants](#unstable).",
+    ),
+  },
+];
+
+// ---------------------------------------------------------------------------------------------------------
+// Language reference (language.md sections 4 to 6), one page per feature
+// ---------------------------------------------------------------------------------------------------------
+
+const LANGUAGE = [
+  {
+    id: 'lang-basics', title: 'Basics and tick costs', requires: null,
+    body: md(
+      "Scripts are written in a small part of Python 3. Without any unlocks, a script is a list of calls, one",
+      "per line, run from top to bottom:",
+      "",
+      "```",
+      "# run",
+      "sow(LAGWORT)",
+      "drive(40)",
+      "print('sown')",
+      "```",
+      "",
+      "- Comments run from `#` to the end of the line.",
+      "- Numbers: `40`, `1.5`, `.5`, `1e-3`. There is one number type; `6 / 2` prints as `3`.",
+      "- Strings in `'single'` or `\"double\"` quotes, on one line.",
+      "- `True`, `False` and `None`. Negative numbers such as `-5` need no unlock.",
+      "- `print(...)`, `str(x)` and `bool(x)` are always available.",
+      "- Indent with spaces, never tabs. The Tab key inserts four spaces.",
+      "",
+      "## What code costs",
+      "Lumen runs a fixed number of ticks per second (20 at the start). A script pays for what it executes:",
+      "",
+      "- 1 tick for each statement, when it starts.",
+      "- 1 tick for each operator, comparison, index read, slice and write to a subscript.",
+      "- 1 tick for each call, plus the function's own extra cost (see the Functions pages).",
+      "- Free: literals, names, list displays like `[1, 2]`, plain assignment to a name, unpacking.",
+      "",
+      "A builtin costs the same however much data it touches.",
+      "",
+      "## Errors",
+      "An error stops the script and marks its line: `Line 7: TypeError: ...` in the console. Using something",
+      "you have not unlocked yet is a `LockedError` naming the unlock it needs, and the script does not start.",
+    ),
+  },
+  {
+    id: 'lang-loops', title: 'Loops', requires: 'loops',
+    body: md(
+      "`while test:` runs its indented block again and again as long as the test is true.",
+      "",
+      "```",
+      "# run",
+      "while True:",
+      "    sow(LAGWORT)",
+      "    drive(40)",
+      "    wait(60)",
+      "    reap()",
+      "```",
+      "",
+      "- `break` leaves the innermost loop at once; `continue` jumps back to its test.",
+      "- `while True:` runs until Stop, or until an error.",
+      "- Anything is a valid test. `False`, `None`, `0`, `''` and empty containers count as false; everything",
+      "  else counts as true.",
+      "",
+      "## Cost",
+      "A `while` pays 1 tick each time it evaluates its test, including the last test that fails, plus the",
+      "test itself. `while not ripe():` costs 3: the statement, `not`, and the call.",
+    ),
+  },
+  {
+    id: 'lang-branches', title: 'Branches', requires: 'branches',
+    body: md(
+      "`if`, `elif` and `else` choose what runs:",
+      "",
+      "```",
+      "# run",
+      "while True:",
+      "    sow(LAGWORT)",
+      "    while not ripe():",
+      "        if sense() < target():",
+      "            drive(100)",
+      "        else:",
+      "            drive(0)",
+      "    reap()",
+      "```",
+      "",
+      "- Comparisons: `==`, `!=`, `<`, `<=`, `>`, `>=`. They chain: `0 < u < 100` tests both.",
+      "- `and`, `or` and `not`. `and` and `or` stop as soon as the answer is known.",
+      "- `x if c else y` picks a value.",
+      "- `is` and `is not` test identity, as in `look() is None`.",
+      "",
+      "## Cost",
+      "`if` costs 1; each `elif` test that is reached costs 1; `else` is free. Each comparison costs 1, and so",
+      "do `and`, `or`, `not` and `x if c else y`. `if sense() < target():` costs 6: the statement, two calls,",
+      "2 extra for `sense()`, and the comparison.",
+    ),
+  },
+  {
+    id: 'lang-arithmetic', title: 'Arithmetic', requires: 'arithmetic',
+    body: md(
+      "The operators `+ - * / // % **`, and `-x` on any value.",
+      "",
+      "```",
+      "drive(target() - 10 + 8 * (target() - sense()))",
+      "```",
+      "",
+      "- `/` is true division; `//` rounds down; `%` is the remainder; `**` is a power.",
+      "- `+` also joins strings and lists; `*` repeats them: `[0] * 5`.",
+      "- Dividing by zero is a `ZeroDivisionError`.",
+      "- Builtins: `abs`, `min`, `max`, `round(x)`, `round(x, n)`, `int`, `float`, `sqrt`, `exp`, `log`, `sin`,",
+      "  `cos`, `tan`, `atan2(y, x)`, `floor`, `ceil`, and the constant `PI`.",
+      "",
+      "## Cost",
+      "1 tick per operator and 1 per builtin call. `drive(2 * (50 - sense()))` costs 9: the statement, two",
+      "operators, two calls and 4 extra for `sense()` and `drive()`.",
+    ),
+  },
+  {
+    id: 'lang-variables', title: 'Variables', requires: 'variables',
+    body: md(
+      "`name = value` stores a value under a name, to use later or change.",
+      "",
+      "```",
+      "# run",
+      "count = 0",
+      "while count < 5:",
+      "    print('count is', count)",
+      "    count += 1",
+      "```",
+      "",
+      "- Names start with a letter or `_` and may contain digits. Case matters.",
+      "- `x += 1` is short for `x = x + 1`; also `-=`, `*=`, `/=`, `//=`, `%=`, `**=`.",
+      "- There is no chained assignment (`a = b = 0`).",
+      "",
+      "## Cost",
+      "Plain assignment is free apart from its statement tick, so `r = target()` costs 2. Reading a name is",
+      "free: storing a value you use several times saves the calls.",
+    ),
+  },
+  {
+    id: 'lang-functions', title: 'Functions', requires: 'functions',
+    body: md(
+      "`def` names a block of code with parameters; `return` hands back a value.",
+      "",
+      "```",
+      "def p_control(e, kp):",
+      "    return kp * e",
+      "",
+      "drive(p_control(target() - sense(), 8))",
+      "```",
+      "",
+      "- `def` is only allowed at the top level of a script, not inside a loop or an `if`.",
+      "- A name assigned inside a function is local to it, unless the function declares it `global`.",
+      "- Parameters may have defaults: `def p_control(e, kp=8):`. Defaults are evaluated once, when the",
+      "  `def` runs.",
+      "- Arguments are passed by position only. A function without `return` returns `None`.",
+      "- Calls may nest up to a depth of 200.",
+      "",
+      "## Cost",
+      "A call costs 1 tick, charged when it returns, and the body pays for its own statements. A function makes",
+      "code tidier, not faster.",
+    ),
+  },
+  {
+    id: 'lang-forloops', title: 'For loops', requires: 'forloops',
+    body: md(
+      "`for name in values:` runs its block once for each item, with the name set to that item.",
+      "",
+      "```",
+      "# run",
+      "for x in range(size()):",
+      "    for y in range(size()):",
+      "        goto(x, y)",
+      "        sow(LAGWORT)",
+      "        drive(40)",
+      "```",
+      "",
+      "- `range(stop)` counts 0, 1, ... up to `stop - 1`; `range(start, stop)` and `range(start, stop, step)`",
+      "  too.",
+      "- `break` and `continue` work as in `while`.",
+      "",
+      "## Cost",
+      "A `for` costs 1 tick each time it asks for the next item, including the last time, when there is none.",
+      "`for i in range(3): pass` costs 8: 1 for the call to `range`, 4 fetches and 3 passes.",
+    ),
+  },
+  {
+    id: 'lang-sequences', title: 'Sequences', requires: 'sequences',
+    body: md(
+      "Lists `[1, 2, 3]` and tuples `(1, 2)` hold values in order.",
+      "",
+      "```",
+      "buf = [0] * 5",
+      "buf.append(sense())",
+      "oldest = buf.pop(0)",
+      "average = sum(buf) / len(buf)",
+      "x, y = here()",
+      "```",
+      "",
+      "- Index from 0: `buf[0]` is the first item, `buf[-1]` the last. `buf[1:3]` is a slice.",
+      "- Assign to an item: `buf[0] = 5`. Tuples cannot be changed.",
+      "- `a, b = b, a` unpacks; so does `for k, v in pairs:`.",
+      "- `x in buf` tests membership.",
+      "- List methods: `append`, `pop()`, `pop(i)`, `insert`, `remove`, `index`, `count`, `clear`, `extend`,",
+      "  `sort`, `reverse`, `copy`.",
+      "- Builtins: `len`, `list`, `tuple`, `sorted`, `sum`; `min` and `max` also take one list.",
+      "- A list longer than 10,000 items is a `MemoryError`.",
+      "",
+      "## Cost",
+      "Each index read, slice, and write to an item costs 1 tick, and each method call 1. A display like",
+      "`[0, 0]` is free, and so is unpacking. `sum(buf)` costs 1 however long `buf` is.",
+    ),
+  },
+  {
+    id: 'lang-dicts', title: 'Dictionaries', requires: 'dicts',
+    body: md(
+      "A dictionary maps keys to values: `{'a': 1, (0, 1): 2}`.",
+      "",
+      "```",
+      "gain = {}",
+      "gain[here()] = 1.2",
+      "k = gain.get(here(), 1)",
+      "```",
+      "",
+      "- Keys may be numbers, strings, `True`, `False`, `None`, species such as `LAGWORT`, or tuples of those.",
+      "  A tile position `(x, y)` makes a good key.",
+      "- Reading a missing key is a `KeyError`; `get(k, default)` avoids it.",
+      "- Methods: `get`, `keys`, `values`, `items`, `pop(k)`, `pop(k, default)`, `clear`, `copy`.",
+      "- `for k in d:` visits the keys; `for k, v in d.items():` the pairs.",
+      "",
+      "## Cost",
+      "A display is free; reading or writing a key costs 1 tick, and a method call 1.",
+    ),
+  },
+];
+
+// ---------------------------------------------------------------------------------------------------------
+// Script API reference (design.md section 6), one page per group
+// ---------------------------------------------------------------------------------------------------------
+
+const FUNCTIONS = [
+  {
+    id: 'api-start', title: 'Basic functions', requires: null,
+    body: md(
+      "Every function acts on the tile Lumen stands on. Each call costs 1 tick plus the extra cost listed.",
+      "None is what a call gives when the tile has no living plant.",
+      "",
+      "- `sow(S)`: sow species `S`. True, or False if the tile is taken or you cannot pay for the seed. Extra",
+      "  cost 10.",
+      "- `reap()`: reap a ripe plant and return its grade; otherwise do nothing and return None (a husk stays:",
+      "  `uproot()` clears it). Extra cost 10.",
+      "- `uproot()`: remove whatever is on the tile, with no yield. True or False. Extra cost 10.",
+      "- `drive(u)`: set the plant's heat, clamped to the species' range, and return the value used. The plant's",
+      "  light keeps burning at that level until you change it. Extra cost 2.",
+      "- `sense()`: the measured output, with sensor noise. Extra cost 2.",
+      "- `target()`: the plant's setpoint.",
+      "- `ripe()`: True or False.",
+      "- `wait(s)`: do nothing for `s` seconds.",
+      "- `print(...)`: write a line to the console.",
+      "- `LAGWORT`: the first species. Each new species brings its own name.",
+      "",
+      "```",
+      "# run",
+      "sow(LAGWORT)",
+      "print(drive(40), target())",
+      "wait(5)",
+      "print(sense())",
+      "```",
+    ),
+  },
+  {
+    id: 'api-plot2', title: 'Moving around', requires: 'plot2',
+    body: md(
+      "- `goto(x, y)`: walk to a tile, along x first and then along y. The script waits while Lumen walks:",
+      "  0.5 s per tile at first, less with the Drivetrain upgrades. `(0, 0)` is the bottom-left tile. Going",
+      "  outside the plot is an error.",
+      "- `size()`: the side length of the plot.",
+      "",
+      "```",
+      "# run",
+      "goto(1, 1)",
+      "sow(LAGWORT)",
+      "drive(40)",
+      "goto(0, 0)",
+      "print(size())",
+      "```",
+    ),
+  },
+  {
+    id: 'api-branches', title: 'Looking at a tile', requires: 'branches',
+    body: md(
+      "- `look()`: the species on the tile, `HUSK` for a dead plant, or None for an empty tile.",
+      "- `growth()`: how far the plant has grown, from 0 to 1.",
+      "- `HUSK`: what `look()` returns for a dead plant.",
+      "",
+      "```",
+      "# run",
+      "if look() == HUSK:",
+      "    uproot()",
+      "if look() is None:",
+      "    sow(LAGWORT)",
+      "    drive(40)",
+      "```",
+    ),
+  },
+  {
+    id: 'api-arithmetic', title: 'Plant details', requires: 'arithmetic',
+    body: md(
+      "- `band()`: the plant's band: how far from the setpoint it still grows.",
+      "- `held()`: the heat the plant is holding now, the drive you last set.",
+      "- `random()`: a random number from 0 up to (not including) 1.",
+      "",
+      "```",
+      "drive(held() + 0.3 * (target() - sense()))",
+      "```",
+    ),
+  },
+  {
+    id: 'api-variables', title: 'Time, stock and traces', requires: 'variables',
+    body: md(
+      "- `time()`: the time in seconds, kept by your script's own clock: it moves on with every tick the",
+      "  script spends, so two calls never return the same value.",
+      "- `stock(S)`: produce of species `S` in the inventory. `primes(S)`: its primes.",
+      "- `trace(name, v)`: plot the number `v` on the scope under the string `name`.",
+      "",
+      "```",
+      "last = time()",
+      "dt = time() - last",
+      "trace('error', target() - sense())",
+      "```",
+    ),
+  },
+  {
+    id: 'api-sequences', title: 'Position and limits', requires: 'sequences',
+    body: md(
+      "- `here()`: the tuple `(x, y)` of Lumen's tile.",
+      "- `limits()`: the tuple `(uMin, uMax)` of the plant's heat range.",
+      "",
+      "```",
+      "x, y = here()",
+      "lo, hi = limits()",
+      "```",
+    ),
+  },
+];
+
+// ---------------------------------------------------------------------------------------------------------
+// Species reference (design.md section 5)
+// ---------------------------------------------------------------------------------------------------------
+
+const SPECIES_PAGES = [
+  {
+    id: 'species-lagwort', title: 'Lagwort', requires: null,
+    body: md(
+      "A first-order lag. Its output is warmth. Heat warms it, and it cools back toward the air. Lessons:",
+      "[Open loop](#open-loop) to [Bias](#bias).",
+      "",
+      "```",
+      "amb = amb0 + ambAmp * sin(2π * t / 45 + phi)",
+      "x += (amb - x + K * u) / tau * dt",
+      "```",
+      "",
+      "- `tau` 6, within 15% either way. `K` from 0.65 to 1.35. Ambient `amb0` from 8 to 12, swinging by `ambAmp` 3.",
+      "- At sowing `x` is the ambient.",
+      "- Drive 0 to 100. Setpoint 50. Band 8. Growing time 20 s.",
+      "- Hazard: more than 25 above the setpoint; it wilts after 3 s there in a row.",
+      "- Sensor noise 0.3. Yield 10 at grade 1. Prime grade 0.78. Seeds are free.",
+    ),
+  },
+  {
+    id: 'species-brimcup', title: 'Brimcup', requires: 'brimcup',
+    body: md(
+      "An integrator with a load. Its output is the stored warmth. Heat fills the cup, and its load takes",
+      "warmth away at a pace that drifts. Too much heat and it brims over; too little and it goes cold. Lessons:",
+      "[A plant that never settles](#never-settles) and [Windup](#windup).",
+      "",
+      "```",
+      "d = d0 * (1 + loadAmp * sin(2π * t / 20 + phi))",
+      "x = max(0, x + (kin * u - d) * dt)",
+      "```",
+      "",
+      "- `kin` 0.2 and `d0` 4, each within 15% either way. The load swings by `loadAmp` 0.4.",
+      "- At sowing `x` is 0.",
+      "- Drive 0 to 100. Setpoint 60, within 10% either way. Band 5. Growing time 25 s.",
+      "- Hazard: more than 15 above the setpoint; it wilts after 2 s there in a row.",
+      "- Sensor noise 0.3. Yield 12 at grade 1. Prime grade 0.70. Seeds cost 2 Lagwort.",
+    ),
+  },
+  {
+    id: 'species-droopbell', title: 'Droopbell', requires: 'droopbell',
+    body: md(
+      "Three lags in series, with an unknown gain. Its output is root warmth: heat soaks down through three",
+      "layers of soil to the roots. Lessons: [Droop](#droop) and [Integral action](#integral).",
+      "",
+      "```",
+      "x1 += (amb - x1 + K * u) / tau * dt",
+      "x2 += (x1 - x2) / tau * dt",
+      "x3 += (x2 - x3) / tau * dt",
+      "y = x3",
+      "```",
+      "",
+      "- `tau` 2, within 15% either way. `K` anywhere from 0.6 to 1.4. Ambient as for the Lagwort.",
+      "- At sowing all three are the ambient.",
+      "- Drive 0 to 100. Setpoint 50. Band 6. Growing time 40 s.",
+      "- Hazard: more than 20 above the setpoint; it wilts after 3 s there in a row.",
+      "- Sensor noise 0.3. Yield 15 at grade 1. Prime grade 0.56. Seeds cost 3 Brimcup.",
+    ),
+  },
+  {
+    id: 'species-springbean', title: 'Springbean', requires: 'springbean',
+    body: md(
+      "An underdamped second-order plant. Its output is height. Heat makes it stretch up, and its springy stem",
+      "overshoots and bounces back. Lessons: [Ringing](#ringing) and [Derivative action](#derivative).",
+      "",
+      "```",
+      "v += (wn² * (K * u - x) - 2 * zeta * wn * v) * dt",
+      "x += v * dt",
+      "```",
+      "",
+      "- `wn` 0.8, `zeta` 0.2 and `K` 1, each within 15% either way.",
+      "- At sowing `x` and `v` are 0.",
+      "- Drive 0 to 100. Setpoint 40, within 10% either way. Band 5. Growing time 30 s.",
+      "- Hazard: more than 40 above the setpoint; it snaps and wilts after 0.5 s there in a row.",
+      "- Sensor noise 0.3. Yield 18 at grade 1. Prime grade 0.75. Seeds cost 3 Droopbell.",
+    ),
+  },
+  {
+    id: 'species-echovine', title: 'Echovine', requires: 'echovine',
+    body: md(
+      "A lag with dead time. Its output is sap warmth. Heat rises with the sap and reaches the tip 4 s later.",
+      "Lessons: [Dead time](#dead-time) and [Predicting through the delay](#smith).",
+      "",
+      "```",
+      "push u into the delay line; ud = the oldest value",
+      "x += (K * ud - x) / tau * dt",
+      "```",
+      "",
+      "- `tau` 2 and `K` 1, each within 15% either way. `L` is 4 on every vine. The delay line holds the last",
+      "  `L` seconds of drive, all 0 at sowing.",
+      "- At sowing `x` is 0.",
+      "- Drive 0 to 100. Setpoint 50, within 10% either way. Band 6. Growing time 30 s.",
+      "- Hazard: more than 20 above the setpoint; it wilts after 1 s there in a row.",
+      "- Sensor noise 0.3. Yield 22 at grade 1. Prime grade 0.72. Seeds cost 3 Springbean.",
+    ),
+  },
+  {
+    id: 'species-teeterstalk', title: 'Teeterstalk', requires: 'teeterstalk',
+    body: md(
+      "An unstable second-order plant. Its output is its lean in degrees. A positive drive warms its left side",
+      "and tips it right; a negative one warms its right side and tips it left. Lesson:",
+      "[Unstable plants](#unstable).",
+      "",
+      "```",
+      "v += (a² * x + k * u + w) * dt",
+      "x += v * dt",
+      "```",
+      "",
+      "- `a` 2 and `k` 1, each within 15% either way.",
+      "- A gust `w` is drawn at sowing and every 1.0 s after, anywhere from -6 to 6.",
+      "- At sowing the lean `x` is anywhere from -2 to 2, and `v` is 0.",
+      "- Drive -100 to 100. Setpoint 0. Band 4. Growing time 30 s.",
+      "- Hazard: a lean of more than 25 either way. It falls at once.",
+      "- Sensor noise 0.1. Yield 30 at grade 1. Prime grade 0.85. Seeds cost 3 Echovine.",
+    ),
+  },
+];
+
+const inSection = (section) => (p) => Object.freeze({ ...p, section, lesson: p.lesson || null });
+
+/** Pages: { id, section, title, requires, body, lesson }; `lesson` is a content/lessons.js lesson, or null. */
+export const PAGES = Object.freeze([
+  ...LESSONS.map((x) => inSection('Lessons')(lessonPage(x))),
+  ...THEORY.map(inSection('Theory')),
+  ...LANGUAGE.map(inSection('Language')),
+  ...FUNCTIONS.map(inSection('Functions')),
+  ...SPECIES_PAGES.map(inSection('Species')),
+]);
+
+/** Pages by id. */
+export const PAGE_BY_ID = Object.freeze(Object.fromEntries(PAGES.map((p) => [p.id, p])));
+
+/**
+ * The lesson page that opens by itself when an entry is bought: the first lesson (lowest order) whose
+ * `requires` is that entry. `null` asks for the lesson of a new game.
+ * @param {string|null} entryId
+ * @returns {object|null} a page, or null when the entry opens no lesson
+ */
+export function lessonFor(entryId) {
+  let best = null;
+  for (const p of PAGES) {
+    if (p.lesson && p.requires === entryId && (!best || p.lesson.order < best.lesson.order)) best = p;
+  }
+  return best;
+}

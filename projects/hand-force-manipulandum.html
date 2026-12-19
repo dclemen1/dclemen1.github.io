@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<!-- Built from content/projects/hand-force-manipulandum.md by tools/build.py. Edit that file, not this one: this one is overwritten. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hand force manipulandum - Derek Clement</title>
+  <meta name="description" content="A hand-held device that measures each finger&#x27;s force and position against a tunable hydraulic resistance, built for UNB&#x27;s Institute of Biomedical Engineering.">
+  <link rel="canonical" href="https://dclemen1.github.io/projects/hand-force-manipulandum.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Derek Clement">
+  <meta property="og:title" content="Hand force manipulandum - Derek Clement">
+  <meta property="og:description" content="A hand-held device that measures each finger&#x27;s force and position against a tunable hydraulic resistance, built for UNB&#x27;s Institute of Biomedical Engineering.">
+  <meta property="og:url" content="https://dclemen1.github.io/projects/hand-force-manipulandum.html">
+  <meta property="og:image" content="https://dclemen1.github.io/assets/img/hfm/assembly.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../assets/img/icon-192.png">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="inner">
+      <a class="site-name" href="../index.html">Derek Clement</a>
+      <nav class="site-nav">
+        <a href="../index.html#projects">Projects</a>
+        <a href="../about.html">About</a>
+        <a href="../assets/resume.pdf">Resume (PDF)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="project">
+      <p class="kicker"><a href="../index.html#projects">&larr; Projects</a></p>
+      <h1>Hand force manipulandum</h1>
+      <p class="lede">Measuring finger forces for prosthesis research.</p>
+
+      <dl class="facts">
+        <dt>When</dt><dd>September 2024 - April 2025</dd>
+        <dt>Course</dt><dd>ENGG 4000 Senior Design, University of New Brunswick</dd>
+        <dt>Client</dt><dd>UNB Institute of Biomedical Engineering</dd>
+        <dt>Team</dt><dd>Four students: two mechanical, two electrical</dd>
+        <dt>Tools</dt><dd>Autodesk Fusion, 3D printing, load cells, ESP32</dd>
+      </dl>
+      <figure><img src="../assets/img/hfm/assembly.jpg" alt="The final assembly, rendered in Fusion: the finger and thumb units around the electronics enclosure, each piston with a sliding potentiometer alongside it" loading="lazy"><figcaption>The final assembly, rendered in Fusion: the finger and thumb units around the electronics enclosure, each piston with a sliding potentiometer alongside it</figcaption></figure>
+      <h2>The problem</h2>
+      <p>UNB's Institute of Biomedical Engineering (IBME) builds pattern-recognition models that control prosthetic hands from forearm muscle signals (electromyography, EMG). Those signals change with finger position and with how hard the muscles work, so the institute needed ground-truth data: the force and position of each finger while EMG is recorded. Our team of four (two mechanical, two electrical) designed and built that device over two terms, with IBME as the client.</p>
+      <h2>How it works</h2>
+      <ul>
+        <li><strong>A passive hydraulic resistance for each finger and the thumb.</strong> Each digit pushes a piston through a cylinder made from PEX pipe, sealed with nitrile O-rings. The fluid is forced through a shared manifold block, so the finger feels a purely viscous force: the faster it moves, the harder it pushes back. Five of these hydraulic units sit side by side.</li>
+        <li><strong>Adjustable difficulty.</strong> A rotary valve in the manifold restricts the flow to give three repeatable resistance settings, without taking anything apart.</li>
+        <li><strong>Force and position sensing.</strong> A load cell between a finger brace and each piston measures force in flexion and extension, moving or held still (isometric). A linear sliding potentiometer mounted directly to each piston measures its position, which the software turns into percent of range of motion (%ROM).</li>
+        <li><strong>Electronics.</strong> A custom PCB completes each load cell's bridge, amplifies it about 3600 times and low-pass filters it at 16 Hz. An ESP32 Feather samples all ten channels at 100 Hz and sends them over Bluetooth Low Energy to a PC program that logs to CSV and plots force against time. It runs from a 900 mAh LiPo, sized for more than four hours of recording.</li>
+        <li><strong>Size.</strong> The hand unit is 165 × 140 × 119 mm and is strapped to the palm, leaving the forearm free for the EMG electrodes.</li>
+      </ul>
+      <figure class="model"><model-viewer src="../assets/models/hfm.glb" poster="../assets/models/hfm-poster.webp" camera-orbit="45deg 70deg auto" alt="The assembly as we built it, from our Fusion model: drag to turn it, and scroll or pinch to zoom. The parts are recoloured to tell them apart (white PEX cylinders, blue manifold blocks, orange rotary valves), and the screws, nuts and O-rings are left out" camera-controls touch-action="pan-y" loading="lazy" reveal="auto" interaction-prompt="auto" shadow-intensity="0.8" environment-image="neutral" exposure="1.05"></model-viewer><figcaption>The assembly as we built it, from our Fusion model: drag to turn it, and scroll or pinch to zoom. The parts are recoloured to tell them apart (white PEX cylinders, blue manifold blocks, orange rotary valves), and the screws, nuts and O-rings are left out</figcaption></figure>
+      <figure><img src="../assets/img/hfm/piston-exploded.png" alt="One finger&#x27;s hydraulic unit, exploded: the piston (machined aluminum head, two nitrile O-rings, PLA rod) slides in a ½ in PEX cylinder that plugs into the manifold block, with the sliding potentiometer clipped to the piston rod. The manifold block is 3D-printed PLA, drawn grey only to make it easy to see. From our symposium slides" loading="lazy"><figcaption>One finger&#x27;s hydraulic unit, exploded: the piston (machined aluminum head, two nitrile O-rings, PLA rod) slides in a ½ in PEX cylinder that plugs into the manifold block, with the sliding potentiometer clipped to the piston rod. The manifold block is 3D-printed PLA, drawn grey only to make it easy to see. From our symposium slides</figcaption></figure>
+      <figure><img src="../assets/img/hfm/finger-section.png" alt="One finger unit cut down its centre in our Fusion model, with the base enlarged on the right: two ½ in PEX cylinders, each with an aluminum piston head and O-rings, plug into the manifold block, which joins them at the bottom. The rotary valve runs across the block beneath both cylinders, with its valve stop on the left" loading="lazy"><figcaption>One finger unit cut down its centre in our Fusion model, with the base enlarged on the right: two ½ in PEX cylinders, each with an aluminum piston head and O-rings, plug into the manifold block, which joins them at the bottom. The rotary valve runs across the block beneath both cylinders, with its valve stop on the left</figcaption></figure>
+      <figure><img src="../assets/img/hfm/manifold-valve-section.png" alt="The manifold block, cut away, and the rotary valve that sets the resistance, exploded: a PLA valve with nitrile O-rings turning inside a ¾ in PEX sleeve, held by a valve stop marked with its settings. The manifold block and valve stop are 3D-printed PLA, drawn grey only to make them easy to see. From our symposium slides" loading="lazy"><figcaption>The manifold block, cut away, and the rotary valve that sets the resistance, exploded: a PLA valve with nitrile O-rings turning inside a ¾ in PEX sleeve, held by a valve stop marked with its settings. The manifold block and valve stop are 3D-printed PLA, drawn grey only to make them easy to see. From our symposium slides</figcaption></figure>
+      <div class="figure-row"><figure><img src="../assets/img/hfm/symposium-fitting.jpg" alt="Fitting the device to a hand at the UNB Design Symposium, April 2025, with the live force plot on the screen behind. Photo: UNB Media Services" loading="lazy"><figcaption>Fitting the device to a hand at the UNB Design Symposium, April 2025, with the live force plot on the screen behind. Photo: UNB Media Services</figcaption></figure><figure><img src="../assets/img/hfm/symposium-close.jpg" alt="Me with the finished prototype at the symposium. Photo: UNB Media Services" loading="lazy"><figcaption>Me with the finished prototype at the symposium. Photo: UNB Media Services</figcaption></figure></div>
+      <h2>Testing, and what failed</h2>
+      <p>Position measurement was repeatable to within 0.26 % of the finger's range of motion over five trials (the requirement was ±5 %). I ran the maximum isometric loading test: hanging weights from a finger attachment in 11 N steps and measuring the deflection. The finger unit returned to its original position up to 44 N, but deformed permanently at 55 N, short of the 75 N requirement. The failure was in the 3D-printed PLA piston rod, at the pin holes where its cross-section is smallest. We recommended machining the piston rods and the manifold blocks from aluminum: the rods to carry the load, and the manifold blocks to keep their seal at higher pressures, where the 3D-printed manifold leaked. We modelled a finger unit redesigned that way.</p>
+      <figure><img src="../assets/img/hfm/machined-unit.jpg" alt="One finger unit redesigned for machining, from our Fusion model: the manifold block (bottom) and the piston rod (above the cylinders) were to be machined from aluminum instead of 3D printed" loading="lazy"><figcaption>One finger unit redesigned for machining, from our Fusion model: the manifold block (bottom) and the piston rod (above the cylinders) were to be machined from aluminum instead of 3D printed</figcaption></figure>
+      <h2>My role</h2>
+      <p>I led the mechanical design of the mechanism: the hydraulic cylinders and pistons, the manifold and rotary valve, and how the force and position sensors mount to them. I wrote most of the mechanism section of the final design document and shared the structure, actuator and sensor sections with Philippe Belzile. I ran the isometric loading test and wrote it up, wrote the recommendation to machine the piston rods, and contributed to the bill of materials and the data-rate calculation. I modelled every part of the device in Fusion except the finger attachment loops, in a Fusion project I set up. Hailey Holland and Trevor Standen designed the PCB, the firmware, the PC software and the GUI.</p>
+      <h2>Status</h2>
+      <p>Prototype completed and presented at the UNB Design Symposium in April 2025, then delivered to our client, UNB's Institute of Biomedical Engineering.</p>
+      <h2>Skills</h2>
+      <p>Mechanical design for a medical-research client, hydraulic and fluid-power design, sensor integration (load cells, potentiometers), CAD in Fusion, design for 3D printing and machining, test planning and failure analysis, requirements-driven design.</p>
+
+      <nav class="pager">
+        <a href="mpc-dc-motor.html">← MPC of a DC motor</a>
+        <a href="fuel-transporter.html">Harvest fuel transporter →</a>
+      </nav>
+    </article>
+  </main>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <span>© 2026 Derek Clement</span>
+      <a href="../index.html#projects">All projects</a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,583 @@
+"""Build the website's HTML pages from the Markdown files in content/.
+
+    python tools/build.py           build once
+    python tools/build.py --serve   build, show the site at http://localhost:8790,
+                                    and rebuild every time a content file is saved
+
+Edit the files in content/, never the .html files: they are overwritten.
+The Markdown rules (drafts, notes, media placeholders) are in content/HOW-TO-EDIT.md.
+Plain Python, nothing to install.
+"""
+
+from __future__ import annotations
+
+import html
+import os
+import re
+import sys
+import threading
+import time
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+SITE = Path(__file__).resolve().parent.parent
+CONTENT = SITE / "content"
+PORT = 8790
+NAME = "Derek Clement"
+# The public address (README: GitHub Pages). Link previews need full URLs, so change this if the address changes.
+SITE_URL = "https://dclemen1.github.io"
+SHARE_DEFAULT = "assets/img/share.jpg"   # 1200 x 630 preview picture for pages without a `picture:`
+YEAR = "2026"
+
+
+# ---------------------------------------------------------------- reading
+
+def read_page(path: Path) -> tuple[dict[str, str], list[str]]:
+    """Split a content file into its header (key: value lines) and body lines."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    meta: dict[str, str] = {}
+    if lines and lines[0].strip() == "---":
+        end = next(i for i in range(1, len(lines)) if lines[i].strip() == "---")
+        for line in lines[1:end]:
+            if ":" in line and not line.startswith((" ", "\t", "#")):
+                key, value = line.split(":", 1)
+                meta[key.strip().lower()] = value.strip()
+        lines = lines[end + 1:]
+    return meta, lines
+
+
+def is_draft(value: str) -> tuple[bool, str]:
+    m = re.match(r"\s*DRAFT:\s*", value)
+    return (True, value[m.end():]) if m else (False, value)
+
+
+# ---------------------------------------------------------------- inline text
+
+class Links:
+    """Rewrites links written relative to a content file so they work from its HTML page."""
+
+    def __init__(self, source: Path, output: Path):
+        self.source_dir = source.parent
+        self.output_dir = output.parent
+
+    def fix(self, url: str) -> str:
+        if re.match(r"^([a-z]+:|#|/)", url):
+            return url
+        path, frag = (url.split("#", 1) + [""])[:2]
+        target = (self.source_dir / path).resolve()
+        if target.suffix == ".md":
+            target = output_for(target)
+        rel = os.path.relpath(target, self.output_dir).replace("\\", "/")
+        return rel + ("#" + frag if frag else "")
+
+
+def inline(text: str, links: Links) -> str:
+    out: list[str] = []
+    pos = 0
+    pattern = re.compile(
+        r"`([^`]+)`"                                  # code
+        r"|!\[([^\]]*)\]\(([^)\s]+)\)"                # image
+        r"|\[(write|media|media-small):\s*([^\]]*)\]"  # placeholders
+        r"|\[([^\]]+)\]\(([^)\s]+)\)"                 # link
+        r"|\*\*(.+?)\*\*"                             # bold
+        r"|\*(.+?)\*"                                 # italic
+        r"|(</?[a-zA-Z][^<>]*>)"                      # raw HTML tag, kept as is
+        r"|(&[a-zA-Z#0-9]+;)"                         # entity, kept as is
+    )
+    for m in pattern.finditer(text):
+        out.append(html.escape(text[pos:m.start()], quote=False))
+        pos = m.end()
+        g = m.groups()
+        if g[0] is not None:
+            out.append(f"<code>{html.escape(g[0], quote=False)}</code>")
+        elif g[1] is not None:
+            out.append(f'<img src="{links.fix(g[2])}" alt="{html.escape(g[1])}">')
+        elif g[3] is not None:
+            cls = "slot" if g[3] == "write" else "media-slot"
+            out.append(f'<span class="{cls}">{inline(g[4], links)}</span>')
+        elif g[5] is not None:
+            out.append(f'<a href="{links.fix(g[6])}">{inline(g[5], links)}</a>')
+        elif g[7] is not None:
+            out.append(f"<strong>{inline(g[7], links)}</strong>")
+        elif g[8] is not None:
+            out.append(f"<em>{inline(g[8], links)}</em>")
+        else:
+            out.append(g[9] or g[10])
+    out.append(html.escape(text[pos:], quote=False))
+    return "".join(out)
+
+
+# ---------------------------------------------------------------- blocks
+
+BOX = {"draft": "draft", "note": "todo"}
+FIGURE = r"!\[([^\]]*)\]\(([^)\s]+)\)"
+
+
+def figure_html(m: re.Match, links: Links) -> str:
+    """One picture or video line as a <figure>, its alt text doubling as the caption."""
+    src = links.fix(m.group(2))
+    alt = html.escape(m.group(1))
+    cap = f"<figcaption>{alt}</figcaption>" if alt else ""
+    if src.lower().endswith((".mp4", ".webm")):
+        return f'<figure><video src="{src}" controls muted loop playsinline></video>{cap}</figure>'
+    return f'<figure><img src="{src}" alt="{alt}" loading="lazy">{cap}</figure>'
+
+
+# 3D model viewer: a line "[model: path/to/part.glb | Caption]", or "[model: … | Caption | view: -135deg 70deg]"
+# to set the starting camera angle (around, then down from the top). It shows Google's <model-viewer>
+# (loaded from a CDN, only on pages that use it). A picture beside the model named
+# <name>-poster.webp, .jpg or .png shows while the model loads.
+MODEL = r"\[model:\s*([^|\]\s]+)\s*(?:\|\s*([^|\]]*?))?\s*(?:\|\s*view:\s*([^|\]]*?))?\s*\]"
+MODEL_VIEWER = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"
+
+
+def model_html(m: re.Match, links: Links) -> str:
+    src = links.fix(m.group(1))
+    caption = m.group(2) or ""
+    alt = html.escape(strip_tags(caption) or "3D model")
+    model_file = (links.source_dir / m.group(1)).resolve()
+    poster = ""
+    for ext in (".webp", ".jpg", ".png"):
+        p = model_file.with_name(model_file.stem + "-poster" + ext)
+        if p.exists():
+            rel = os.path.relpath(p, links.source_dir).replace("\\", "/")
+            poster = f' poster="{links.fix(rel)}"'
+            break
+    view = f' camera-orbit="{html.escape(m.group(3))} auto"' if m.group(3) else ""
+    cap = f"<figcaption>{inline(caption, links)}</figcaption>" if caption else ""
+    return (f'<figure class="model"><model-viewer src="{src}"{poster}{view} alt="{alt}" camera-controls'
+            ' touch-action="pan-y" loading="lazy" reveal="auto" interaction-prompt="auto"'
+            ' shadow-intensity="0.8" environment-image="neutral" exposure="1.05"></model-viewer>'
+            f"{cap}</figure>")
+
+
+def model_script(body_html: str) -> list[str]:
+    """The <model-viewer> script, only for a page that shows a 3D model."""
+    if "<model-viewer" not in body_html:
+        return []
+    return [f'  <script type="module" src="{MODEL_VIEWER}"></script>']
+
+
+# Embedded page: a line "[embed: path/to/page.html | Caption | poster: path/to/still.png]" shows the still
+# with a "Try it" button; the page loads into a frame only when the visitor presses it. The button is a
+# link, so without JavaScript it opens the page instead. Narrow screens get a note in place of the button.
+EMBED = r"\[embed:\s*([^|\]\s]+)\s*(?:\|\s*([^|\]]*?))?\s*(?:\|\s*poster:\s*([^|\]\s]+))?\s*\]"
+
+
+def embed_html(m: re.Match, links: Links) -> str:
+    src = links.fix(m.group(1))
+    caption = m.group(2) or ""
+    # The frame's accessible name: the caption up to its first full stop.
+    title = html.escape(re.split(r"(?<=\.)\s", strip_tags(caption))[0] or "Embedded page")
+    poster = f'<img src="{links.fix(m.group(3))}" alt="" loading="lazy">' if m.group(3) else ""
+    cap = f"<figcaption>{inline(caption, links)}</figcaption>" if caption else ""
+    return (f'<figure class="embed"><div class="embed-frame" data-title="{title}">{poster}'
+            f'<a class="embed-start" href="{src}">Try it</a>'
+            '<p class="embed-narrow">Open this page on a computer to try it here.</p></div>'
+            f"{cap}</figure>")
+
+
+EMBED_SCRIPT = (
+    "  <script>document.querySelectorAll('.embed-start').forEach(function (a) {"
+    " a.addEventListener('click', function (e) { e.preventDefault();"
+    " var box = a.closest('.embed-frame'), f = document.createElement('iframe');"
+    " f.src = a.getAttribute('href'); f.title = box.dataset.title; f.allow = 'fullscreen';"
+    " box.replaceChildren(f); box.classList.add('live'); f.focus(); }); });</script>")
+
+
+def embed_script(body_html: str) -> list[str]:
+    """The click-to-load script, only for a page with an embed."""
+    return [EMBED_SCRIPT] if 'class="embed-start"' in body_html else []
+
+
+def blocks(lines: list[str], links: Links, indent: str) -> list[str]:
+    out: list[str] = []
+    i = 0
+    para: list[str] = []
+
+    def flush() -> None:
+        if para:
+            out.append(f"{indent}<p>{inline(' '.join(para), links)}</p>")
+            para.clear()
+
+    while i < len(lines):
+        line = lines[i].rstrip()
+        s = line.strip()
+
+        if s.startswith(":::") and s != ":::":
+            flush()
+            kind = s[3:].strip().lower()
+            depth, j = 1, i + 1
+            while j < len(lines):
+                t = lines[j].strip()
+                if t == ":::":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                elif t.startswith(":::"):
+                    depth += 1
+                j += 1
+            inner = lines[i + 1:j]
+            i = j + 1
+            if kind == "facts":
+                out.append(f'{indent}<dl class="facts">')
+                for f in inner:
+                    if ":" in f:
+                        k, v = f.split(":", 1)
+                        out.append(f"{indent}  <dt>{inline(k.strip(), links)}</dt>"
+                                   f"<dd>{inline(v.strip(), links)}</dd>")
+                out.append(f"{indent}</dl>")
+            elif kind == "links":
+                items = [inline(f.strip(), links) for f in inner if f.strip()]
+                out.append(f'{indent}<p class="links">')
+                out += [f"{indent}  {x}" for x in items]
+                out.append(f"{indent}</p>")
+            elif kind in BOX:
+                out.append(f'{indent}<div class="{BOX[kind]}">')
+                out += blocks(inner, links, indent + "  ")
+                out.append(f"{indent}</div>")
+            else:
+                raise SystemExit(f"Unknown box '::: {kind}' in {links.source_dir}")
+            continue
+
+        if not s:
+            flush()
+        elif m := re.fullmatch(r"(#{2,4})\s+(.*)", s):
+            flush()
+            n = len(m.group(1))
+            out.append(f"{indent}<h{n}>{inline(m.group(2), links)}</h{n}>")
+        elif m := re.fullmatch(MODEL, s):
+            flush()
+            out.append(indent + model_html(m, links))
+        elif m := re.fullmatch(EMBED, s):
+            flush()
+            out.append(indent + embed_html(m, links))
+        elif m := re.fullmatch(r"\[(write|media|media-small):\s*(.*)\]", s):
+            flush()
+            text = inline(m.group(2), links)
+            if m.group(1) == "write":
+                out.append(f'{indent}<p class="slot">{text}</p>')
+            else:
+                small = " small" if m.group(1) == "media-small" else ""
+                out.append(f'{indent}<div class="media-slot{small}">{text}</div>')
+        elif re.fullmatch(FIGURE, s):
+            flush()
+            # Picture lines written one under another, with no blank line
+            # between them, sit side by side in one row.
+            group = []
+            while i < len(lines) and re.fullmatch(FIGURE, lines[i].strip()):
+                group.append(lines[i].strip())
+                i += 1
+            figs = [figure_html(re.fullmatch(FIGURE, g), links) for g in group]
+            if len(figs) == 1:
+                out.append(indent + figs[0])
+            else:
+                out.append(f'{indent}<div class="figure-row">{"".join(figs)}</div>')
+            continue
+        elif re.match(r"[-*]\s+", s):
+            flush()
+            out.append(f"{indent}<ul>")
+            while i < len(lines) and re.match(r"\s*[-*]\s+", lines[i]):
+                item = re.sub(r"^\s*[-*]\s+", "", lines[i].rstrip())
+                i += 1
+                while i < len(lines) and lines[i].strip() and not re.match(r"\s*[-*]\s+", lines[i]) \
+                        and lines[i].startswith((" ", "\t")):
+                    item += " " + lines[i].strip()
+                    i += 1
+                out.append(f"{indent}  <li>{inline(item, links)}</li>")
+            out.append(f"{indent}</ul>")
+            continue
+        elif s.startswith("<") and not para:
+            out.append(indent + s)
+        else:
+            para.append(s)
+        i += 1
+    flush()
+    return out
+
+
+# ---------------------------------------------------------------- pages
+
+def output_for(source: Path) -> Path:
+    rel = source.relative_to(CONTENT)
+    if rel.as_posix() == "home.md":
+        return SITE / "index.html"
+    return SITE / rel.with_suffix(".html")
+
+
+def share_tags(title: str, description: str, source: Path, meta: dict) -> list[str]:
+    """Link-preview tags (Open Graph, read by LinkedIn, Facebook, Slack, iMessage and X).
+    The picture is the page's `share:` or `picture:` from its header, else the site default."""
+    out = output_for(source).relative_to(SITE).as_posix()
+    url = f"{SITE_URL}/" if out == "index.html" else f"{SITE_URL}/{out}"
+    pic = meta.get("share") or meta.get("picture") or ""
+    if pic and not pic.startswith("["):
+        img = (source.parent / pic).resolve().relative_to(SITE).as_posix()
+    else:
+        img = SHARE_DEFAULT
+    e = html.escape
+    return [f'  <link rel="canonical" href="{url}">',
+            '  <meta property="og:type" content="website">',
+            f'  <meta property="og:site_name" content="{e(NAME)}">',
+            f'  <meta property="og:title" content="{e(title)}">',
+            f'  <meta property="og:description" content="{e(description)}">',
+            f'  <meta property="og:url" content="{url}">',
+            f'  <meta property="og:image" content="{SITE_URL}/{img}">',
+            '  <meta name="twitter:card" content="summary_large_image">']
+
+
+def head_and_header(title: str, description: str, root: str, current: str, unfinished: bool,
+                    source: Path, share: list[str] | None = None) -> list[str]:
+    nav = [("Projects", f"{root}index.html#projects", "projects"),
+           ("About", f"{root}about.html", "about"),
+           ("Resume (PDF)", f"{root}assets/resume.pdf", "resume")]
+    out = [
+        "<!DOCTYPE html>",
+        f"<!-- Built from content/{source.relative_to(CONTENT).as_posix()} by tools/build.py."
+        " Edit that file, not this one: this one is overwritten. -->",
+        '<html lang="en">',
+        "<head>",
+        '  <meta charset="utf-8">',
+        '  <meta name="viewport" content="width=device-width, initial-scale=1">',
+    ]
+    if unfinished:
+        out.append('  <meta name="robots" content="noindex, nofollow">')
+    out += [
+        f"  <title>{html.escape(title, quote=False)}</title>",
+        f'  <meta name="description" content="{html.escape(description)}">',
+        *(share or []),
+        f'  <link rel="icon" href="{root}favicon.ico" sizes="any">',
+        f'  <link rel="icon" type="image/png" sizes="32x32" href="{root}assets/img/favicon-32.png">',
+        f'  <link rel="icon" type="image/png" sizes="192x192" href="{root}assets/img/icon-192.png">',
+        f'  <link rel="apple-touch-icon" href="{root}assets/img/apple-touch-icon.png">',
+        f'  <link rel="stylesheet" href="{root}assets/site.css">',
+        "</head>",
+        "<body>",
+    ]
+    if unfinished:
+        out.append('  <div class="wip-banner">Work in progress - not published. '
+                   "Yellow boxes are drafts; grey boxes are notes to self; dashed boxes are pictures to add.</div>")
+    out += ["", '  <header class="site-header">', '    <div class="inner">',
+            f'      <a class="site-name" href="{root}index.html">{NAME}</a>',
+            '      <nav class="site-nav">']
+    for label, href, key in nav:
+        cur = ' aria-current="page"' if key == current else ""
+        out.append(f'        <a href="{href}"{cur}>{label}</a>')
+    out += ["      </nav>", "    </div>", "  </header>", ""]
+    return out
+
+
+def footer(extra: str) -> list[str]:
+    return ["", '  <footer class="site-footer">', '    <div class="inner">',
+            f"      <span>© {YEAR} {NAME}</span>", f"      {extra}", "    </div>",
+            "  </footer>", "</body>", "</html>", ""]
+
+
+def unfinished(text: str) -> bool:
+    return bool(re.search(r'class="[^"]*\b(draft|slot|todo|media-slot)\b', text))
+
+
+def lede(value: str, links: Links, indent: str) -> list[str]:
+    draft, text = is_draft(value)
+    if not text:
+        return []
+    p = f'<p class="lede">{inline(text, links)}</p>'
+    return [f'{indent}<div class="draft">{p}</div>'] if draft else [indent + p]
+
+
+def build_project(source: Path, projects: list[tuple[Path, dict]]) -> str:
+    meta, body = read_page(source)
+    out_path = output_for(source)
+    links = Links(source, out_path)
+    idx = [p for p, _ in projects].index(source)
+    sec = section_of(meta)
+    main = ["  <main>", '    <article class="project">',
+            f'      <p class="kicker"><a href="../index.html#{sec[0]}">&larr; {sec[1]}</a></p>',
+            f"      <h1>{inline(meta['title'], links)}</h1>"]
+    main += lede(meta.get("intro", ""), links, "      ")
+    main.append("")
+    main += blocks(body, links, "      ")
+    prev_ = projects[idx - 1] if idx > 0 else None
+    next_ = projects[idx + 1] if idx + 1 < len(projects) else None
+
+    def pager_link(p, arrow_left):
+        if not p:
+            return "<span></span>"
+        label = p[1].get("short") or p[1]["title"]
+        href = output_for(p[0]).name
+        return f'<a href="{href}">← {label}</a>' if arrow_left else f'<a href="{href}">{label} →</a>'
+
+    main += ["", '      <nav class="pager">', f"        {pager_link(prev_, True)}",
+             f"        {pager_link(next_, False)}", "      </nav>", "    </article>", "  </main>"]
+    body_html = "\n".join(main)
+    title = f"{strip_tags(meta['title'])} - {NAME}"
+    page = head_and_header(title, meta.get("description", ""), "../", "", unfinished(body_html), source,
+                           share_tags(title, meta.get("description", ""), source, meta))
+    page += main
+    page += model_script(body_html)
+    page += embed_script(body_html)
+    page += footer('<a href="../index.html#projects">All projects</a>')
+    return "\n".join(page)
+
+
+SECTIONS = {"": ("projects", "Projects"), "ai": ("ai", "Built with AI")}
+
+
+def section_of(meta: dict) -> tuple[str, str]:
+    return SECTIONS[meta.get("section", "").strip().lower()]
+
+
+def build_home(source: Path, projects: list[tuple[Path, dict]]) -> str:
+    meta, body = read_page(source)
+    links = Links(source, output_for(source))
+    main = ["  <main>", '    <section class="hero">', f"      <h1>{NAME}</h1>"]
+    main += lede(meta.get("intro", ""), links, "      ")
+    main += blocks(body, links, "      ")
+    main.append("    </section>")
+    for key, (anchor, label) in SECTIONS.items():
+        group = [(p, m) for p, m in projects if section_of(m)[0] == anchor]
+        if not group:
+            continue
+        main += ["", f'    <h2 class="section-title" id="{anchor}">{label}</h2>']
+        if meta.get(f"{anchor}_intro"):
+            main.append(f'    <p class="section-intro">{inline(meta[f"{anchor}_intro"], links)}</p>')
+        main += ['    <div class="cards">']
+        main += cards(group, source)
+        main += ["", "    </div>"]
+    main += ["  </main>"]
+    body_html = "\n".join(main)
+    foot = meta.get("footer", "")
+    foot_html = inline(foot, links) if foot else ""
+    if foot_html and not foot_html.startswith("<span"):
+        foot_html = f"<span>{foot_html}</span>"
+    title = meta.get("title", NAME)
+    page = head_and_header(title, meta.get("description", ""), "", "projects",
+                           unfinished(body_html + foot_html), source,
+                           share_tags(title, meta.get("description", ""), source, meta))
+    page += main
+    page += model_script(body_html)
+    page += embed_script(body_html)
+    page += footer(foot_html)
+    return "\n".join(page)
+
+
+def cards(projects: list[tuple[Path, dict]], source: Path) -> list[str]:
+    main: list[str] = []
+    for n, (path, pm) in enumerate(projects, 1):
+        pl = Links(path, output_for(source))
+        thumb = pm.get("picture", "")
+        if m := re.fullmatch(r"\[media:\s*(.*)\]", thumb):
+            thumb_html = f'<div class="thumb media-slot">{inline(m.group(1), pl)}</div>'
+        elif thumb:
+            thumb_html = f'<div class="thumb"><img src="{pl.fix(thumb)}" alt=""></div>'
+        else:
+            thumb_html = '<div class="thumb"></div>'
+        tags = "".join(f"<li>{inline(t.strip(), pl)}</li>" for t in pm.get("tags", "").split(",") if t.strip())
+        draft, card = is_draft(pm.get("card", ""))
+        card_html = f"<p>{inline(card, pl)}</p>"
+        if draft:
+            card_html = f'<div class="draft">{card_html}</div>'
+        href = output_for(path).relative_to(SITE).as_posix()
+        main += ["", f"      <!-- {n} -->", '      <article class="card">', f"        {thumb_html}",
+                 '        <div class="body">', f'          <ul class="tags">{tags}</ul>',
+                 f'          <h3><a href="{href}">{inline(pm["title"], pl)}</a></h3>',
+                 f"          {card_html}", "        </div>", "      </article>"]
+    return main
+
+
+def build_plain(source: Path, current: str) -> str:
+    meta, body = read_page(source)
+    links = Links(source, output_for(source))
+    # 404.html is served for any missing address, at any depth, so its links start from the site root.
+    lost = source.stem == "404"
+    root = "/" if lost else ""
+    main = ["  <main>", '    <article class="project">', f"      <h1>{inline(meta['title'], links)}</h1>"]
+    main += lede(meta.get("intro", ""), links, "      ")
+    main.append("")
+    main += blocks(body, links, "      ")
+    main += ["    </article>", "  </main>"]
+    body_html = "\n".join(main)
+    title = f"{strip_tags(meta['title'])} - {NAME}"
+    page = head_and_header(title, meta.get("description", ""), root, "" if lost else current,
+                           unfinished(body_html), source,
+                           None if lost else share_tags(title, meta.get("description", ""), source, meta))
+    page += main
+    page += model_script(body_html)
+    page += embed_script(body_html)
+    page += footer(f'<a href="{root}index.html#projects">All projects</a>')
+    return "\n".join(page)
+
+
+def strip_tags(s: str) -> str:
+    return re.sub(r"<[^>]+>|[*`]", "", s)
+
+
+def build() -> list[Path]:
+    projects = []
+    for p in sorted((CONTENT / "projects").glob("*.md")):
+        meta, _ = read_page(p)
+        projects.append((p, meta))
+    projects.sort(key=lambda pm: float(pm[1].get("order", 999)))
+    pages = {output_for(CONTENT / "home.md"): build_home(CONTENT / "home.md", projects)}
+    for p in sorted(CONTENT.glob("*.md")):
+        if p.name not in ("home.md", "HOW-TO-EDIT.md"):
+            pages[output_for(p)] = build_plain(p, p.stem)
+    for p, _ in projects:
+        pages[output_for(p)] = build_project(p, projects)
+    written = []
+    for path, text in pages.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if not path.exists() or path.read_text(encoding="utf-8") != text:
+            path.write_text(text, encoding="utf-8", newline="\n")
+            written.append(path)
+    return written
+
+
+def snapshot() -> dict[Path, float]:
+    return {p: p.stat().st_mtime for p in CONTENT.rglob("*.md")}
+
+
+def serve() -> None:
+    class Quiet(SimpleHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def end_headers(self):
+            # preview only: the browser must fetch every file fresh, so a plain refresh shows the latest build
+            self.send_header("Cache-Control", "no-store")
+            super().end_headers()
+
+    handler = partial(Quiet, directory=str(SITE))
+    server = ThreadingHTTPServer(("127.0.0.1", PORT), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    print(f"Site at http://localhost:{PORT}  (save a file in content/, then refresh the browser;"
+          " Ctrl+C to stop)", flush=True)
+    seen = snapshot()
+    while True:
+        time.sleep(0.7)
+        now = snapshot()
+        if now != seen:
+            seen = now
+            try:
+                written = build()
+                names = ", ".join(p.relative_to(SITE).as_posix() for p in written) or "no change"
+                print(time.strftime("%H:%M:%S"), "rebuilt:", names, flush=True)
+            except Exception as e:  # keep serving while a file is half-edited
+                print(time.strftime("%H:%M:%S"), "could not build:", e, flush=True)
+
+
+def main() -> int:
+    written = build()
+    print("Built:", ", ".join(p.relative_to(SITE).as_posix() for p in written) or "nothing changed",
+          flush=True)
+    if "--serve" in sys.argv:
+        try:
+            serve()
+        except KeyboardInterrupt:
+            pass
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

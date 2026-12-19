@@ -1,0 +1,35 @@
+/* Editor panel and the CodeMirror theme "rl". */
+.editor-wrap { display: flex; flex-direction: column; height: 100%; }
+.tabs { display: flex; gap: 2px; flex: 1; min-width: 0; overflow: hidden; align-items: flex-end; height: 100%; }
+.tab { display: inline-flex; align-items: center; gap: 4px; padding: 0 10px; height: 26px; font-family: var(--font-code); font-size: 12px; color: var(--muted); background: #0f1a20; border: 1px solid var(--grid); border-bottom: 0; border-radius: 3px 3px 0 0; cursor: pointer; user-select: none; white-space: nowrap; }
+.tab.active { color: var(--text); background: var(--bg); border-color: var(--muted); }
+.tab.running::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+.tab .x { color: var(--muted); padding: 0 2px; }
+.tab .x:hover { color: var(--hazard); }
+.tab input { font: inherit; width: 9em; color: var(--text); background: var(--bg); border: 1px solid var(--setpoint); padding: 0 3px; }
+.tab.add { padding: 0 8px; }
+.editor-notice { padding: 4px 10px; font-size: 12px; color: var(--muted); background: rgba(255, 200, 87, 0.08); border-left: 3px solid var(--warn); }
+.editor-notice[hidden] { display: none; }
+.editor-host { flex: 1; min-height: 0; }
+
+.CodeMirror { height: 100%; font-family: var(--font-code); font-size: 14px; line-height: 1.5; background: var(--bg); color: var(--text); }
+.CodeMirror-gutters { background: var(--bg); border-right: 1px solid var(--grid); }
+.CodeMirror-linenumber { color: var(--muted); }
+.CodeMirror-cursor { border-left: 2px solid var(--ok); }
+.CodeMirror-selected { background: rgba(107, 214, 255, 0.2); }
+.CodeMirror-focused .CodeMirror-selected { background: rgba(107, 214, 255, 0.28); }
+.CodeMirror-activeline-background { background: rgba(255, 255, 255, 0.04); }
+.CodeMirror-matchingbracket { color: var(--ok) !important; outline: 1px solid var(--ok); }
+.CodeMirror-nonmatchingbracket { color: var(--hazard) !important; }
+.cm-s-rl .cm-keyword { color: #ff9f6b; }
+.cm-s-rl .cm-builtin { color: var(--setpoint); }
+.cm-s-rl .cm-number { color: var(--warn); }
+.cm-s-rl .cm-string { color: #c8f0a0; }
+.cm-s-rl .cm-comment { color: var(--muted); font-style: italic; }
+.cm-s-rl .cm-operator { color: var(--text); }
+.cm-s-rl .cm-def { color: var(--ok); }
+
+/* the running line and error marks */
+.cm-run-line { background: rgba(125, 255, 176, 0.16); box-shadow: inset 3px 0 0 var(--ok); }
+.cm-err-line { background: rgba(255, 93, 93, 0.2); box-shadow: inset 3px 0 0 var(--hazard); }
+.CodeMirror-linenumber.cm-err-num { color: var(--hazard); }
