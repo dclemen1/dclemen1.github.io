@@ -12,8 +12,10 @@ Plain Python, nothing to install.
 from __future__ import annotations
 
 import html
+import json
 import os
 import re
+import struct
 import sys
 import threading
 import time
@@ -127,7 +129,8 @@ def figure_html(m: re.Match, links: Links) -> str:
 # 3D model viewer: a line "[model: path/to/part.glb | Caption]", or "[model: … | Caption | view: -135deg 70deg]"
 # to set the starting camera angle (around, then down from the top). It shows Google's <model-viewer>
 # (loaded from a CDN, only on pages that use it). A picture beside the model named
-# <name>-poster.webp, .jpg or .png shows while the model loads.
+# <name>-poster.webp, .jpg or .png shows while the model loads. A model with an animation named "explode"
+# (its parts moving apart) gets an Explode button over the viewer: nothing to write in the Markdown.
 MODEL = r"\[model:\s*([^|\]\s]+)\s*(?:\|\s*([^|\]]*?))?\s*(?:\|\s*view:\s*([^|\]]*?))?\s*\]"
 MODEL_VIEWER = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"
 
@@ -146,17 +149,82 @@ def model_html(m: re.Match, links: Links) -> str:
             break
     view = f' camera-orbit="{html.escape(m.group(3))} auto"' if m.group(3) else ""
     cap = f"<figcaption>{inline(caption, links)}</figcaption>" if caption else ""
+    # A model with an animation named "explode" gets an Explode button over the viewer (see MODEL_EXPLODE_SCRIPT).
+    explode, button = "", ""
+    framing = explode_framing(model_file)
+    if framing is not None:
+        data = html.escape(json.dumps(framing, separators=(",", ":")))
+        explode = f' animation-name="explode" max-camera-orbit="auto auto 400%" data-explode="{data}"'
+        button = '<button type="button" class="model-explode" hidden>Explode</button>'
     return (f'<figure class="model"><model-viewer src="{src}"{poster}{view} alt="{alt}" camera-controls'
             ' touch-action="pan-y" loading="lazy" reveal="auto" interaction-prompt="auto"'
-            ' shadow-intensity="0.8" environment-image="neutral" exposure="1.05"></model-viewer>'
+            f' shadow-intensity="0.8" environment-image="neutral" exposure="1.05"{explode}>{button}</model-viewer>'
             f"{cap}</figure>")
 
 
+def explode_framing(glb: Path) -> dict | None:
+    """If the GLB has an animation named "explode", where the camera should look when it is exploded:
+    {"t": centre of the exploded model in metres, "r": its size against the assembled model's}.
+    The model's pipeline stores this in the animation's extras (framing.explodedCentre, framing.radiusRatio)."""
+    try:
+        with open(glb, "rb") as f:
+            head = f.read(20)
+            if head[:4] != b"glTF":
+                return None
+            doc = json.loads(f.read(struct.unpack("<I", head[12:16])[0]))
+    except (OSError, ValueError, struct.error):
+        return None
+    for anim in doc.get("animations", []):
+        if anim.get("name") == "explode":
+            fr = anim.get("extras", {}).get("framing", {})
+            return {"t": fr.get("explodedCentre"), "r": fr.get("radiusRatio", 1.6)}
+    return None
+
+
+# The Explode button: hidden until the model loads, then it eases the "explode" clip from one end to the
+# other (instantly if the visitor asks for reduced motion) and backs the camera off to frame the parts
+# (to 80 % of the size ratio: the viewer's own framing leaves a wide margin).
+# model-viewer seeks a clip (currentTime) only once it has played, and only if it doesn't loop: so on load
+# it plays the clip once and pauses it straight away at the start.
+MODEL_EXPLODE_SCRIPT = """  <script>
+document.querySelectorAll('model-viewer[data-explode]').forEach(function (mv) {
+  var btn = mv.querySelector('.model-explode'), fr = JSON.parse(mv.dataset.explode);
+  var open = false, pos = 0, raf = 0;
+  function seek(p) { pos = p; mv.currentTime = p * (mv.duration || 0); }
+  mv.addEventListener('load', function () {
+    mv.addEventListener('play', function () {
+      setTimeout(function () { mv.pause(); seek(0); btn.hidden = false; }, 50);
+    }, { once: true });
+    mv.play({ repetitions: 1 });
+  }, { once: true });
+  btn.addEventListener('click', function () {
+    open = !open;
+    btn.textContent = open ? 'Assemble' : 'Explode';
+    var o = mv.getCameraOrbit();
+    mv.cameraTarget = open && fr.t ? fr.t.map(function (v) { return v + 'm'; }).join(' ') : 'auto auto auto';
+    mv.cameraOrbit = o.theta + 'rad ' + o.phi + 'rad ' + (open ? Math.round(fr.r * 80) + '%' : 'auto');
+    var from = pos, to = open ? 1 : 0, t0 = performance.now();
+    cancelAnimationFrame(raf);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { seek(to); return; }
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / 1200), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      seek(from + (to - from) * e);
+      if (k < 1) raf = requestAnimationFrame(step);
+    })(t0);
+  });
+});
+  </script>"""
+
+
 def model_script(body_html: str) -> list[str]:
-    """The <model-viewer> script, only for a page that shows a 3D model."""
+    """The <model-viewer> script, only for a page that shows a 3D model, and the Explode button's script
+    for a page whose model has one."""
     if "<model-viewer" not in body_html:
         return []
-    return [f'  <script type="module" src="{MODEL_VIEWER}"></script>']
+    out = [f'  <script type="module" src="{MODEL_VIEWER}"></script>']
+    if 'class="model-explode"' in body_html:
+        out.append(MODEL_EXPLODE_SCRIPT)
+    return out
 
 
 # Embedded page: a line "[embed: path/to/page.html | Caption | poster: path/to/still.png]" shows the still

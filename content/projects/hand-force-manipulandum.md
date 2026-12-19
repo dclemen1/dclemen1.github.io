@@ -30,7 +30,7 @@ UNB's Institute of Biomedical Engineering (IBME) builds pattern-recognition mode
 - **Electronics.** A custom PCB completes each load cell's bridge, amplifies it about 3600 times and low-pass filters it at 16 Hz. An ESP32 Feather samples all ten channels at 100 Hz and sends them over Bluetooth Low Energy to a PC program that logs to CSV and plots force against time. It runs from a 900 mAh LiPo, sized for more than four hours of recording.
 - **Size.** The hand unit is 165 × 140 × 119 mm and is strapped to the palm, leaving the forearm free for the EMG electrodes.
 
-[model: ../../assets/models/hfm.glb | The assembly as we built it, from our Fusion model: drag to turn it, and scroll or pinch to zoom. The parts are recoloured to tell them apart (white PEX cylinders, blue manifold blocks, orange rotary valves), and the screws, nuts and O-rings are left out | view: 45deg 70deg]
+[model: ../../assets/models/hfm.glb | The assembly as we built it, from our Fusion model: drag to turn it, scroll or pinch to zoom, and press Explode to take it apart. The parts are recoloured to tell them apart (white PEX cylinders, blue manifold blocks, orange rotary valves), and the screws and nuts are left out | view: 45deg 70deg]
 
 ![One finger's hydraulic unit, exploded: the piston (machined aluminum head, two nitrile O-rings, PLA rod) slides in a ½ in PEX cylinder that plugs into the manifold block, with the sliding potentiometer clipped to the piston rod. The manifold block is 3D-printed PLA, drawn grey only to make it easy to see. From our symposium slides](../../assets/img/hfm/piston-exploded.png)
 

@@ -57,7 +57,7 @@
         <li><strong>Electronics.</strong> A custom PCB completes each load cell's bridge, amplifies it about 3600 times and low-pass filters it at 16 Hz. An ESP32 Feather samples all ten channels at 100 Hz and sends them over Bluetooth Low Energy to a PC program that logs to CSV and plots force against time. It runs from a 900 mAh LiPo, sized for more than four hours of recording.</li>
         <li><strong>Size.</strong> The hand unit is 165 × 140 × 119 mm and is strapped to the palm, leaving the forearm free for the EMG electrodes.</li>
       </ul>
-      <figure class="model"><model-viewer src="../assets/models/hfm.glb" poster="../assets/models/hfm-poster.webp" camera-orbit="45deg 70deg auto" alt="The assembly as we built it, from our Fusion model: drag to turn it, and scroll or pinch to zoom. The parts are recoloured to tell them apart (white PEX cylinders, blue manifold blocks, orange rotary valves), and the screws, nuts and O-rings are left out" camera-controls touch-action="pan-y" loading="lazy" reveal="auto" interaction-prompt="auto" shadow-intensity="0.8" environment-image="neutral" exposure="1.05"></model-viewer><figcaption>The assembly as we built it, from our Fusion model: drag to turn it, and scroll or pinch to zoom. The parts are recoloured to tell them apart (white PEX cylinders, blue manifold blocks, orange rotary valves), and the screws, nuts and O-rings are left out</figcaption></figure>
+      <figure class="model"><model-viewer src="../assets/models/hfm.glb" poster="../assets/models/hfm-poster.webp" camera-orbit="45deg 70deg auto" alt="The assembly as we built it, from our Fusion model: drag to turn it, scroll or pinch to zoom, and press Explode to take it apart. The parts are recoloured to tell them apart (white PEX cylinders, blue manifold blocks, orange rotary valves), and the screws and nuts are left out" camera-controls touch-action="pan-y" loading="lazy" reveal="auto" interaction-prompt="auto" shadow-intensity="0.8" environment-image="neutral" exposure="1.05" animation-name="explode" max-camera-orbit="auto auto 400%" data-explode="{&quot;t&quot;:[0.1239,0.1902,0.0006],&quot;r&quot;:2.125}"><button type="button" class="model-explode" hidden>Explode</button></model-viewer><figcaption>The assembly as we built it, from our Fusion model: drag to turn it, scroll or pinch to zoom, and press Explode to take it apart. The parts are recoloured to tell them apart (white PEX cylinders, blue manifold blocks, orange rotary valves), and the screws and nuts are left out</figcaption></figure>
       <figure><img src="../assets/img/hfm/piston-exploded.png" alt="One finger&#x27;s hydraulic unit, exploded: the piston (machined aluminum head, two nitrile O-rings, PLA rod) slides in a ½ in PEX cylinder that plugs into the manifold block, with the sliding potentiometer clipped to the piston rod. The manifold block is 3D-printed PLA, drawn grey only to make it easy to see. From our symposium slides" loading="lazy"><figcaption>One finger&#x27;s hydraulic unit, exploded: the piston (machined aluminum head, two nitrile O-rings, PLA rod) slides in a ½ in PEX cylinder that plugs into the manifold block, with the sliding potentiometer clipped to the piston rod. The manifold block is 3D-printed PLA, drawn grey only to make it easy to see. From our symposium slides</figcaption></figure>
       <figure><img src="../assets/img/hfm/finger-section.png" alt="One finger unit cut down its centre in our Fusion model, with the base enlarged on the right: two ½ in PEX cylinders, each with an aluminum piston head and O-rings, plug into the manifold block, which joins them at the bottom. The rotary valve runs across the block beneath both cylinders, with its valve stop on the left" loading="lazy"><figcaption>One finger unit cut down its centre in our Fusion model, with the base enlarged on the right: two ½ in PEX cylinders, each with an aluminum piston head and O-rings, plug into the manifold block, which joins them at the bottom. The rotary valve runs across the block beneath both cylinders, with its valve stop on the left</figcaption></figure>
       <figure><img src="../assets/img/hfm/manifold-valve-section.png" alt="The manifold block, cut away, and the rotary valve that sets the resistance, exploded: a PLA valve with nitrile O-rings turning inside a ¾ in PEX sleeve, held by a valve stop marked with its settings. The manifold block and valve stop are 3D-printed PLA, drawn grey only to make them easy to see. From our symposium slides" loading="lazy"><figcaption>The manifold block, cut away, and the rotary valve that sets the resistance, exploded: a PLA valve with nitrile O-rings turning inside a ¾ in PEX sleeve, held by a valve stop marked with its settings. The manifold block and valve stop are 3D-printed PLA, drawn grey only to make them easy to see. From our symposium slides</figcaption></figure>
@@ -79,6 +79,34 @@
     </article>
   </main>
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+  <script>
+document.querySelectorAll('model-viewer[data-explode]').forEach(function (mv) {
+  var btn = mv.querySelector('.model-explode'), fr = JSON.parse(mv.dataset.explode);
+  var open = false, pos = 0, raf = 0;
+  function seek(p) { pos = p; mv.currentTime = p * (mv.duration || 0); }
+  mv.addEventListener('load', function () {
+    mv.addEventListener('play', function () {
+      setTimeout(function () { mv.pause(); seek(0); btn.hidden = false; }, 50);
+    }, { once: true });
+    mv.play({ repetitions: 1 });
+  }, { once: true });
+  btn.addEventListener('click', function () {
+    open = !open;
+    btn.textContent = open ? 'Assemble' : 'Explode';
+    var o = mv.getCameraOrbit();
+    mv.cameraTarget = open && fr.t ? fr.t.map(function (v) { return v + 'm'; }).join(' ') : 'auto auto auto';
+    mv.cameraOrbit = o.theta + 'rad ' + o.phi + 'rad ' + (open ? Math.round(fr.r * 80) + '%' : 'auto');
+    var from = pos, to = open ? 1 : 0, t0 = performance.now();
+    cancelAnimationFrame(raf);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { seek(to); return; }
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / 1200), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      seek(from + (to - from) * e);
+      if (k < 1) raf = requestAnimationFrame(step);
+    })(t0);
+  });
+});
+  </script>
 
   <footer class="site-footer">
     <div class="inner">
