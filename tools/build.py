@@ -185,12 +185,14 @@ def explode_framing(glb: Path) -> dict | None:
 # other (instantly if the visitor asks for reduced motion) and backs the camera off to frame the parts
 # (to 80 % of the size ratio: the viewer's own framing leaves a wide margin).
 # model-viewer seeks a clip (currentTime) only once it has played, and only if it doesn't loop: so on load
-# it plays the clip once and pauses it straight away at the start.
+# it plays the clip once and pauses it straight away at the start. Assemble runs the same eased motion
+# backwards, so the clip must never sit on its last instant (model-viewer would stop it there).
 MODEL_EXPLODE_SCRIPT = """  <script>
 document.querySelectorAll('model-viewer[data-explode]').forEach(function (mv) {
   var btn = mv.querySelector('.model-explode'), fr = JSON.parse(mv.dataset.explode);
   var open = false, pos = 0, raf = 0;
-  function seek(p) { pos = p; mv.currentTime = p * (mv.duration || 0); }
+  // never the clip's last instant: model-viewer stops a clip that reaches its end, and it won't seek after
+  function seek(p) { pos = p; mv.currentTime = Math.min(p, 0.999) * (mv.duration || 0); }
   mv.addEventListener('load', function () {
     mv.addEventListener('play', function () {
       setTimeout(function () { mv.pause(); seek(0); btn.hidden = false; }, 50);

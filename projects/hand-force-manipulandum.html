@@ -83,7 +83,8 @@
 document.querySelectorAll('model-viewer[data-explode]').forEach(function (mv) {
   var btn = mv.querySelector('.model-explode'), fr = JSON.parse(mv.dataset.explode);
   var open = false, pos = 0, raf = 0;
-  function seek(p) { pos = p; mv.currentTime = p * (mv.duration || 0); }
+  // never the clip's last instant: model-viewer stops a clip that reaches its end, and it won't seek after
+  function seek(p) { pos = p; mv.currentTime = Math.min(p, 0.999) * (mv.duration || 0); }
   mv.addEventListener('load', function () {
     mv.addEventListener('play', function () {
       setTimeout(function () { mv.pause(); seek(0); btn.hidden = false; }, 50);
