@@ -120,7 +120,7 @@ def figure_html(m: re.Match, links: Links) -> str:
     alt = html.escape(m.group(1))
     cap = f"<figcaption>{alt}</figcaption>" if alt else ""
     if src.lower().endswith((".mp4", ".webm")):
-        return f'<figure><video src="{src}" controls muted loop playsinline></video>{cap}</figure>'
+        return f'<figure><video src="{src}" controls muted loop playsinline preload="metadata"></video>{cap}</figure>'
     return f'<figure><img src="{src}" alt="{alt}" loading="lazy">{cap}</figure>'
 
 

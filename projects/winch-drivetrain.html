@@ -58,7 +58,7 @@
         <li><strong>Uncertainty on every number.</strong> The motor and friction parameters were fitted with 95 % confidence intervals. Because the residuals are correlated in time, the intervals use Newey-West standard errors, which allow for that correlation, rather than textbook ones, which would have been too narrow.</li>
         <li><strong>Known sensor errors removed first.</strong> The encoder has a periodic angle error of about ±0.15°, sixteen times per revolution. Left in, it biased the motor constants, so it was fitted and removed before anything else.</li>
       </ul>
-      <figure><video src="../assets/img/winch/chirp-test.mp4" controls muted loop playsinline></video><figcaption>A chirp test with a weight plate hanging from the sling, at real speed. The motion is small: a chirp is designed for the data, not the camera. And yes, the stand is a microwave</figcaption></figure>
+      <figure><video src="../assets/img/winch/chirp-test.mp4" controls muted loop playsinline preload="metadata"></video><figcaption>A chirp test with a weight plate hanging from the sling, at real speed. The motion is small: a chirp is designed for the data, not the camera. And yes, the stand is a microwave</figcaption></figure>
       <h2>What I found</h2>
       <ul>
         <li><strong>The motor constants are well determined.</strong> The torque constant is 0.0293 N·m/A, repeatable to ±0.5 % between runs and days. The resistance is 0.74 Ω cold and 8 % higher warm, lower than the 1 Ω assumed when the bench was built. The motor driver adds a 17 ms delay.</li>
