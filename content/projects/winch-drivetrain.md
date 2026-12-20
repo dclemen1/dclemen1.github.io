@@ -22,7 +22,7 @@ Tools: C on STM32, Python, 20-sim
 
 ## Why a test bench
 
-My thesis is about controlling a winch that raises and lowers a sensor package below an ocean buoy. A controller is only as good as the model it is designed on, so before any control work I needed a model of the winch's drivetrain that I could trust, along with an honest account of where it can't be trusted.
+My thesis is about controlling a winch that raises and lowers a sensor package below an ocean buoy. A controller is only as good as the model it is designed on, so before any control work I needed a model of the winch's drivetrain that I could trust, and to know where it can't be trusted.
 
 The bench is a dry version of the winch: a DC motor drives a drum through a 13:1 planetary gearbox and a 10:1 worm gear. An STM32 microcontroller runs the motor through an H-bridge with scripted test profiles, reads an absolute encoder on the worm output and a current and voltage sensor on the supply, and streams everything to a PC every 2 ms.
 
@@ -67,7 +67,7 @@ Tests with a hanging weight and with the tether, to measure what no-load runs ca
 
 ## My role
 
-I inherited an early design for the bench and rebuilt most of it. I built it, ran every test on it, including the hand tests that overturned the free-play estimate, and checked every result against the hardware. The firmware, the PC tools, the test plans and the analysis I developed in collaboration with Claude, Anthropic's AI model; every number they produced is traceable to a logged run.
+I inherited an early design for the bench and rebuilt most of it. I built it, ran every test on it, including the hand tests that overturned the free-play estimate, and checked every result against the hardware. I developed the firmware, the PC tools, the test plans and the analysis with Claude, Anthropic's AI model, and every number they produced traces back to a logged run.
 
 ## Skills
 

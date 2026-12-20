@@ -24,7 +24,7 @@
 
   <header class="site-header">
     <div class="inner">
-      <a class="site-name" href="../index.html">Derek Clement</a>
+      <a class="site-name" href="../index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path class="mark-c" d="M23.42 8.58A10.5 10.5 0 1 0 23.42 23.42" fill="none" stroke="currentColor" stroke-width="4.6"/><path class="mark-d" d="M12.4 11H14a5 5 0 0 1 0 10h-1.6z"/></svg><span>Derek Clement</span></a>
       <nav class="site-nav">
         <a href="../index.html#projects">Projects</a>
         <a href="../about.html">About</a>
@@ -34,10 +34,11 @@
   </header>
 
   <main>
-    <article class="project">
+    <article class="project" data-n="06" data-total="07">
       <p class="kicker"><a href="../index.html#ai">&larr; Built with AI</a></p>
       <h1>Passport Mini Editor</h1>
       <p class="lede">Reverse-engineering an amp's USB protocol to replace a discontinued app.</p>
+      <ul class="tags project-tags"><li>USB protocol analysis</li><li>Test design</li><li>JavaScript</li></ul>
 
       <dl class="facts">
         <dt>When</dt><dd>2026 (personal project)</dd>
@@ -66,7 +67,7 @@
         <li>Every session is logged, packets and actions both, so bugs can be diagnosed from the log. A failed connect after power-on was traced to the amp's empty answer to the first hello. A capture of FUSE meeting the same empty answer confirmed the fix. The same logs exposed leaked event listeners that made the interface flicker.</li>
       </ul>
       <h2>My role</h2>
-      <p>I opened the amp, set up the capture rig, traced an early detection failure to a faulty USB cable, and ran every capture and every test on the amp. I set the safety rule: send the amp only commands that FUSE itself had sent. I made the product decisions too: song tones first, my own code rather than building on the GPL project, and sliders instead of knobs. The decoding, tools and editor code were written by Claude, Anthropic's AI model, within that rule, and each step was confirmed on the amp before the next was built on it.</p>
+      <p>I opened the amp, set up the capture rig, traced an early detection failure to a faulty USB cable, and ran every capture and every test on the amp. I set the safety rule: send the amp only commands that FUSE itself had sent. I made the product decisions too: song tones first, my own code rather than building on the GPL project, and sliders instead of knobs. The decoding, tools and editor code were written by Claude, Anthropic's AI model, within that rule, and I confirmed each step on the amp before the next one was built on it.</p>
       <h2>Status</h2>
       <p>Editing, song search, save, backup and restore all work on the amp (November 2026). Next: building a preset when the library has none.</p>
       <h2>Skills</h2>

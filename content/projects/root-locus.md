@@ -54,7 +54,7 @@ The species were modelled in Python before any game code existed. The first simu
 
 ## My role
 
-I came up with the game and its central idea: control theory as the core mechanic of a programming game. From the first concept to the finished game I made most of the design decisions about how it plays and feels, including the learning path from simple control to harder concepts, heat as the input that drives every plant, time pausing while no script runs, and the bot's name, look and motion, and I playtested it throughout. The code, lessons, Field Guide, art and sound were written by Claude, Anthropic's AI model, from written specifications, one work package at a time. Each package was reviewed and tested before it was merged. The game's credits say the same.
+I came up with the game and its central idea: control theory as the core mechanic of a programming game. From the first concept to the finished game I made most of the design decisions about how it plays and feels, including the learning path from simple control to harder concepts, heat as the input that drives every plant, time pausing while no script runs, and the bot's name, look and motion. I playtested it throughout. The code, lessons, Field Guide, art and sound were written by Claude, Anthropic's AI model, from written specifications, one work package at a time. Each package was reviewed and tested before it was merged. The game's credits say the same.
 
 ## Status
 

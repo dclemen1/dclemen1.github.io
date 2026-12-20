@@ -367,6 +367,12 @@ def blocks(lines: list[str], links: Links, indent: str) -> list[str]:
     return out
 
 
+# The D-inside-C mark at the start of the header's title block, drawn inline so the stylesheet can colour it.
+MARK = ('<svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">'
+        '<path class="mark-c" d="M23.42 8.58A10.5 10.5 0 1 0 23.42 23.42" fill="none" stroke="currentColor"'
+        ' stroke-width="4.6"/><path class="mark-d" d="M12.4 11H14a5 5 0 0 1 0 10h-1.6z"/></svg>')
+
+
 # ---------------------------------------------------------------- pages
 
 def output_for(source: Path) -> Path:
@@ -429,7 +435,7 @@ def head_and_header(title: str, description: str, root: str, current: str, unfin
         out.append('  <div class="wip-banner">Work in progress - not published. '
                    "Yellow boxes are drafts; grey boxes are notes to self; dashed boxes are pictures to add.</div>")
     out += ["", '  <header class="site-header">', '    <div class="inner">',
-            f'      <a class="site-name" href="{root}index.html">{NAME}</a>',
+            f'      <a class="site-name" href="{root}index.html">{MARK}<span>{NAME}</span></a>',
             '      <nav class="site-nav">']
     for label, href, key in nav:
         cur = ' aria-current="page"' if key == current else ""
@@ -462,10 +468,13 @@ def build_project(source: Path, projects: list[tuple[Path, dict]]) -> str:
     links = Links(source, out_path)
     idx = [p for p, _ in projects].index(source)
     sec = section_of(meta)
-    main = ["  <main>", '    <article class="project">',
+    main = ["  <main>", f'    <article class="project" data-n="{idx + 1:02d}" data-total="{len(projects):02d}">',
             f'      <p class="kicker"><a href="../index.html#{sec[0]}">&larr; {sec[1]}</a></p>',
             f"      <h1>{inline(meta['title'], links)}</h1>"]
     main += lede(meta.get("intro", ""), links, "      ")
+    tags = "".join(f"<li>{inline(t.strip(), links)}</li>" for t in meta.get("tags", "").split(",") if t.strip())
+    if tags:
+        main.append(f'      <ul class="tags project-tags">{tags}</ul>')
     main.append("")
     main += blocks(body, links, "      ")
     prev_ = projects[idx - 1] if idx > 0 else None
@@ -509,7 +518,7 @@ def build_home(source: Path, projects: list[tuple[Path, dict]]) -> str:
         group = [(p, m) for p, m in projects if section_of(m)[0] == anchor]
         if not group:
             continue
-        main += ["", f'    <h2 class="section-title" id="{anchor}">{label}</h2>']
+        main += ["", f'    <h2 class="section-title" id="{anchor}" data-count="{len(group):02d}">{label}</h2>']
         if meta.get(f"{anchor}_intro"):
             main.append(f'    <p class="section-intro">{inline(meta[f"{anchor}_intro"], links)}</p>')
         main += ['    <div class="cards">']
