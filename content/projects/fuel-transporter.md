@@ -4,6 +4,7 @@ order: 4
 description: A remote-controlled robot with a vacuum intake and a servo claw that placed 2nd of 8 in UNB's Harvest mechatronics competition.
 intro: A remote-controlled robot that vacuums up its own cargo.
 card: A remote-controlled robot that vacuums fuel cells (small balls) off the floor, drops them into a container it holds in a servo claw, and lifts the full container onto its base. Built with one teammate for a mechatronics competition; placed 2nd of 8.
+result: 2nd of 8 teams
 tags: Mechatronics, Embedded C, Competition
 picture: ../../assets/img/fuel-transporter/lab-side.jpg
 ---
@@ -15,6 +16,7 @@ Team: Two students
 Result: 2nd of 8 teams
 Tools: dsPIC33CK microcontroller, C (MPLAB X IDE, XC-DSC compiler), FlySky radio control, 3D printing
 Code: [github.com/dclemen1/Harvest-Fuel-Transporter](https://github.com/dclemen1/Harvest-Fuel-Transporter)
+Report: [Final report (PDF)](https://github.com/dclemen1/Harvest-Fuel-Transporter/blob/main/docs/ME4683%20Milestone%204.pdf)
 :::
 
 ![One full cycle in testing, sped up 2×: the transporter vacuums up fuel cells, carries the container to the base and lifts it onto the storage platform](../../assets/img/fuel-transporter/full-run-2x.mp4)

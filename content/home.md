@@ -1,8 +1,9 @@
 ---
 title: Derek Clement - Engineering Portfolio
-description: Mechatronics and controls engineering graduate student finishing an MScE at the University of New Brunswick: test benches, system identification and controller design.
-intro: Mechatronics and controls engineering graduate student finishing an MScE (Master of Science in Engineering) at the University of New Brunswick. I like to make things that move well.
+description: Mechanical engineering graduate student finishing an MScE at the University of New Brunswick: mechanical design, test benches, system identification and control.
+intro: Mechanical engineering graduate student finishing an MScE (Master of Science in Engineering) at the University of New Brunswick, working on the design, testing and control of mechatronic systems. I like to make things that move well.
 footer: Built using Claude.
+hero_model: ../assets/models/hfm.glb | Hand force manipulandum &middot; drag to turn, right-drag to move
 ai_intro: Software I conceived, designed and tested, with the code written by Claude, Anthropic's AI model. Each page says exactly which parts were mine.
 ---
 
@@ -11,4 +12,12 @@ ai_intro: Software I conceived, designed and tested, with the code written by Cl
 [LinkedIn](https://www.linkedin.com/in/derekclement154)
 [Email](mailto:dclement154@gmail.com)
 [Resume (PDF)](../assets/resume.pdf)
+:::
+
+::: titleblock
+Discipline: Mechanical, mechatronics
+Focus: Design, testing, control
+Degree: MScE, UNB, 2027
+Published: IEEE CAOS 2026
+Based: Fredericton, NB
 :::

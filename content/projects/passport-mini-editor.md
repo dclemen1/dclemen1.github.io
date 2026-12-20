@@ -5,6 +5,7 @@ section: ai
 description: An editor for the Fender Passport Mini amp, built by reverse-engineering its USB protocol, that loads a song's guitar tone from about 8,800 community presets in one click.
 intro: Reverse-engineering an amp's USB protocol to replace a discontinued app.
 card: A replacement for Fender's discontinued FUSE amp editor, built by reverse-engineering the amp's USB protocol from captured traffic. It finds a song's guitar tone among ~8,800 community presets and loads it onto the amp in one click.
+result: Editing, song search, backup and restore work on the amp
 tags: USB protocol analysis, Test design, JavaScript
 picture: ../../assets/img/passport/editor.png
 ---

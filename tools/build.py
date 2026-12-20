@@ -238,6 +238,92 @@ document.querySelectorAll('model-viewer[data-explode]').forEach(function (mv) {
   </script>"""
 
 
+# The home page's hero model ("hero_model:" in home.md): it turns slowly on its own, and a visitor can drag
+# to turn it, right-drag (two fingers on a phone) to move it, and press Explode. Tilt is kept between 52 and
+# 82 degrees and a move is held within 30 % of the model's size of its centre, so it can't be lost out of the
+# frame; about 2 s after the visitor lets go it glides back to its home tilt and centre (the exploded parts'
+# centre when exploded), and the slow spin resumes from wherever they left it facing. The explode moves the
+# camera with the parts, as on the project pages, keeping the visitor's move. It fades in once loaded.
+HERO_MODEL_SCRIPT = """  <script>
+(function () {
+  var mv = document.querySelector(".hero-model model-viewer");
+  if (!mv) return;
+  var cap = mv.parentNode.querySelector(".cap");   // on a touch screen a move is two fingers, not a right-drag
+  if (cap && matchMedia("(hover: none)").matches) cap.innerHTML = cap.innerHTML.replace("right-drag", "two fingers");
+  var btn = mv.querySelector(".hero-explode"), fr = JSON.parse(mv.dataset.explode || '{"r":1}');
+  var grow = fr.r * (fr.f || 80) / 100, shift = [0, 0, 0], c0, r0, size;
+  var pos = 0, open = false, raf = 0, timer = 0, steering = false;
+  var HOME_TILT = 68 * Math.PI / 180, PAN_LIMIT = 0.3;   // pan up to 30 % of the model's size off centre
+  function seek(p) { pos = p; mv.currentTime = Math.min(p, 0.999) * (mv.duration || 0); }
+  // where the camera looks, and from how far, with no pan, at this much explode
+  function centre(p) { return [0, 1, 2].map(function (i) { return c0[i] + shift[i] * p; }); }
+  function radius(p) { return r0 * (1 + (grow - 1) * p); }
+  function target() { var t = mv.getCameraTarget(); return [t.x, t.y, t.z]; }
+  function setTarget(v) { mv.cameraTarget = v.map(function (x) { return x + "m"; }).join(" "); }
+  function pan() { var t = target(), c = centre(pos); return t.map(function (x, i) { return x - c[i]; }); }
+  function aim(p, offset, tilt, jump) {
+    var o = mv.getCameraOrbit(), c = centre(p);
+    steering = true;
+    setTarget(c.map(function (x, i) { return x + offset[i]; }));
+    mv.cameraOrbit = o.theta + "rad " + (tilt == null ? o.phi : tilt) + "rad " + radius(p) + "m";
+    if (jump) mv.jumpCameraToGoal();
+    steering = false;
+  }
+  function settle() { aim(pos, [0, 0, 0], HOME_TILT, false); }
+  mv.addEventListener("load", function () {
+    var t = mv.getCameraTarget(), d = mv.getDimensions();
+    c0 = [t.x, t.y, t.z]; r0 = mv.getCameraOrbit().radius; size = Math.max(d.x, d.y, d.z);
+    if (fr.t) shift = [fr.t[0] - c0[0], fr.t[1] - c0[1], fr.t[2] - c0[2]];
+    mv.classList.add("ready");
+    mv.addEventListener("play", function () {
+      setTimeout(function () { mv.pause(); seek(0); btn.hidden = false; }, 50);
+    }, { once: true });
+    mv.play({ repetitions: 1 });
+  }, { once: true });
+  mv.addEventListener("camera-change", function (e) {
+    if (e.detail.source !== "user-interaction" || steering || !c0) return;
+    // a soft wall: a pan past the limit is pulled back to it, so the model can't be dragged out of the frame
+    var off = pan(), len = Math.hypot(off[0], off[1], off[2]), max = PAN_LIMIT * size * (1 + (grow - 1) * pos);
+    if (len > max) { var k = max / len; setTarget(centre(pos).map(function (x, i) { return x + off[i] * k; })); }
+    clearTimeout(timer);
+    timer = setTimeout(settle, 1800);   // then glide home, before the slow spin picks up again
+  });
+  btn.addEventListener("click", function () {
+    open = !open;
+    btn.textContent = open ? "Assemble" : "Explode";
+    var off = pan(), from = pos, to = open ? 1 : 0, t0 = performance.now();
+    cancelAnimationFrame(raf);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { seek(to); aim(to, off, null, true); return; }
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / 1200), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      seek(from + (to - from) * e);
+      aim(pos, off, null, true);   // the camera backs off with the parts, keeping the visitor's pan
+      if (k < 1) raf = requestAnimationFrame(step);
+    })(t0);
+  });
+})();
+</script>"""
+
+
+def hero_model_html(value: str, links: Links) -> str:
+    path, _, caption = (x.strip() for x in value.partition("|"))
+    model_file = (links.source_dir / path).resolve()
+    framing = explode_framing(model_file)
+    explode, button = "", ""
+    if framing is not None:
+        data = html.escape(json.dumps(framing, separators=(",", ":")))
+        explode = f' animation-name="explode" data-explode="{data}"'
+        button = '<button type="button" class="hero-explode" hidden>Explode</button>'
+    alt = html.escape(strip_tags(caption) or "3D model")
+    return ('<figure class="hero-model">'
+            f'<model-viewer src="{links.fix(path)}" camera-orbit="35deg 68deg auto" field-of-view="22deg"'
+            ' min-camera-orbit="auto 52deg auto" max-camera-orbit="auto 82deg 400%" auto-rotate'
+            ' auto-rotate-delay="2500" rotation-per-second="12deg" camera-controls disable-zoom'
+            ' orbit-sensitivity="0.7" interpolation-decay="140" touch-action="pan-y" interaction-prompt="none"'
+            f' shadow-intensity="0.6" alt="{alt}"{explode}>{button}</model-viewer>'
+            f'<div class="cap">{inline(caption, links)}</div></figure>')
+
+
 def model_script(body_html: str) -> list[str]:
     """The <model-viewer> script, only for a page that shows a 3D model, and the Explode button's script
     for a page whose model has one."""
@@ -246,6 +332,8 @@ def model_script(body_html: str) -> list[str]:
     out = [f'  <script type="module" src="{MODEL_VIEWER}"></script>']
     if 'class="model-explode"' in body_html:
         out.append(MODEL_EXPLODE_SCRIPT)
+    if 'class="hero-model"' in body_html:
+        out.append(HERO_MODEL_SCRIPT)
     return out
 
 
@@ -317,6 +405,13 @@ def blocks(lines: list[str], links: Links, indent: str) -> list[str]:
                         k, v = f.split(":", 1)
                         out.append(f"{indent}  <dt>{inline(k.strip(), links)}</dt>"
                                    f"<dd>{inline(v.strip(), links)}</dd>")
+                out.append(f"{indent}</dl>")
+            elif kind == "titleblock":
+                out.append(f'{indent}<dl class="titleblock">')
+                for f in inner:
+                    if ":" in f:
+                        k, v = f.split(":", 1)
+                        out.append(f"{indent}  <div><dt>{inline(k.strip(), links)}</dt><dd>{inline(v.strip(), links)}</dd></div>")
                 out.append(f"{indent}</dl>")
             elif kind == "links":
                 items = [link_icon(inline(f.strip(), links)) for f in inner if f.strip()]
@@ -566,9 +661,21 @@ def section_of(meta: dict) -> tuple[str, str]:
 def build_home(source: Path, projects: list[tuple[Path, dict]]) -> str:
     meta, body = read_page(source)
     links = Links(source, output_for(source))
-    main = ["  <main>", '    <section class="hero">', f"      <h1>{NAME}</h1>"]
-    main += lede(meta.get("intro", ""), links, "      ")
-    main += blocks(body, links, "      ")
+    body_lines = blocks(body, links, "      ")
+    if meta.get("hero_model"):
+        # name, intro and links beside the model; the title block runs full width under both
+        text = "\n".join(body_lines)
+        tb = re.search(r"\s*<dl class=\"titleblock\">.*?</dl>", text, re.S)
+        block, text = (tb.group(0).strip("\n"), text.replace(tb.group(0), "")) if tb else ("", text)
+        main = ["  <main>", '    <section class="hero hero-split">', '      <div class="hero-text">',
+                f"      <h1>{NAME}</h1>"]
+        main += lede(meta.get("intro", ""), links, "      ")
+        main += [text, "      </div>", "      " + hero_model_html(meta["hero_model"], links)]
+        main += [block] if block else []
+    else:
+        main = ["  <main>", '    <section class="hero">', f"      <h1>{NAME}</h1>"]
+        main += lede(meta.get("intro", ""), links, "      ")
+        main += body_lines
     main.append("    </section>")
     for key, (anchor, label) in SECTIONS.items():
         group = [(p, m) for p, m in projects if section_of(m)[0] == anchor]
@@ -613,11 +720,13 @@ def cards(projects: list[tuple[Path, dict]], source: Path) -> list[str]:
         card_html = f"<p>{inline(card, pl)}</p>"
         if draft:
             card_html = f'<div class="draft">{card_html}</div>'
+        result = pm.get("result", "").strip()
+        result_html = f'          <p class="result">{inline(result, pl)}</p>' if result else ""
         href = output_for(path).relative_to(SITE).as_posix()
         main += ["", f"      <!-- {n} -->", '      <article class="card">', f"        {thumb_html}",
                  '        <div class="body">', f'          <ul class="tags">{tags}</ul>',
                  f'          <h3><a href="{href}">{inline(pm["title"], pl)}</a></h3>',
-                 f"          {card_html}", "        </div>", "      </article>"]
+                 f"          {card_html}"] + ([result_html] if result_html else []) + ["        </div>", "      </article>"]
     return main
 
 

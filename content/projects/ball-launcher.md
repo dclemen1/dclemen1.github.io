@@ -4,6 +4,7 @@ order: 5
 description: A tennis-ball launcher designed for a client's dog, with a sensor interlock and a gentle launch speed, documented in a 23-sheet drawing package.
 intro: A tennis-ball launcher designed around one client requirement: don't hurt the dog.
 card: A tennis-ball launcher for a senior client's dog, designed with a sensor interlock and a gentle launch so it can't hurt him. I made the 23-sheet drawing package.
+result: 23-sheet drawing package, shafts checked for static and fatigue loads
 tags: CAD, Engineering drawings, Machine design
 picture: ../../assets/img/ball-launcher/isometric.jpg
 ---
@@ -13,6 +14,7 @@ When: Fall 2022
 Course: ME 3345, University of New Brunswick
 Team: Four students
 Tools: Autodesk Inventor
+Drawings: [Full assembly (PDF)](../../assets/docs/ball-launcher/DESIGN_TOPLEVEL.pdf), [launch subassembly (PDF)](../../assets/docs/ball-launcher/LAUNCH_SUB.pdf)
 :::
 
 ![The launcher modelled in Inventor: an aluminum-angle frame on locking casters, with the PVC ball path inside](../../assets/img/ball-launcher/isometric.jpg)

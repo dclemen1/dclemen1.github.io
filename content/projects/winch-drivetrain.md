@@ -5,6 +5,7 @@ order: 1
 description: How I characterized the drivetrain of my thesis winch: motor constants, friction, breakaway and backlash, each with its uncertainty, validated on runs the fit never saw.
 intro: Measuring a winch drivetrain well enough to trust a model of it.
 card: A test bench for my thesis winch, and the measurements behind its model: motor constants, friction, breakaway, backlash and dynamics, each with its uncertainty, checked against runs the fit never saw.
+result: Model matches unseen runs within 1-2 % in speed
 tags: System identification, Test & validation, Python
 picture: ../../assets/img/winch/bench.jpg
 ---
@@ -12,6 +13,8 @@ picture: ../../assets/img/winch/bench.jpg
 ::: facts
 When: August 2026 - present
 Context: MScE thesis, University of New Brunswick
+Result: Drivetrain model reproduces motor speed within 1-2 % on runs it was never fitted to; torque constant repeatable to ±0.5 %
+Paper: [Bond graph model of the winch, CAOS 2026 (IEEE)](https://doi.org/10.1109/CAOS69069.2026.11666346)
 Hardware: DC motor, 13:1 planetary gearbox, 10:1 worm gearbox, drum; STM32F103 microcontroller, AMT22 absolute encoder, INA260 current and voltage sensor
 Tools: C on STM32, Python, 20-sim
 :::

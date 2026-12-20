@@ -4,6 +4,7 @@ order: 3
 description: A hand-held device that measures each finger's force and position against a tunable hydraulic resistance, built for UNB's Institute of Biomedical Engineering.
 intro: Measuring finger forces for prosthesis research.
 card: A hand-held device for UNB's Institute of Biomedical Engineering that measures each finger's force and position against a tunable hydraulic resistance, and streams the data over Bluetooth to a PC. Senior design capstone; I led the mechanism.
+result: Position repeatable to 0.26 % (spec ±5 %); delivered to the client
 tags: Mechanical design, Hydraulics, Sensors, Testing
 picture: ../../assets/img/hfm/assembly.jpg
 ---
@@ -13,6 +14,7 @@ When: September 2024 - April 2025
 Course: ENGG 4000 Senior Design, University of New Brunswick
 Client: UNB Institute of Biomedical Engineering
 Team: Four students: two mechanical, two electrical
+Result: Position repeatable to 0.26 % of range (requirement ±5 %); prototype delivered to the client
 Tools: Autodesk Fusion, 3D printing, load cells, ESP32
 :::
 

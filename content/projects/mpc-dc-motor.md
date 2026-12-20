@@ -5,6 +5,7 @@ order: 2
 description: System identification and model predictive control of a DC motor, from pseudo-random tests to a controller running in real time on hardware.
 intro: From open-loop tests to a model predictive controller running on real hardware.
 card: Identified a small DC motor from pseudo-random tests, then ran a model predictive controller on it in real time, with MATLAB in the loop and an Arduino as the I/O.
+result: 90 % of a 200 RPM step in 0.21 s, no steady-state error
 tags: System identification, MPC, MATLAB
 picture: ../../assets/img/mpc/hardware-step.png
 share: ../../assets/img/mpc/rig.jpg
@@ -13,6 +14,7 @@ share: ../../assets/img/mpc/rig.jpg
 ::: facts
 When: September - December 2025
 Course: ME 6003 (graduate), University of New Brunswick
+Result: 90 % of a 200 RPM step in 0.21 s, then held with no steady-state error
 Hardware: Arduino, geared DC motor with encoder, L298N motor driver
 Tools: MATLAB (System Identification app), Arduino C++
 Code: [github.com/dclemen1/MPC-DC-Motor](https://github.com/dclemen1/MPC-DC-Motor)

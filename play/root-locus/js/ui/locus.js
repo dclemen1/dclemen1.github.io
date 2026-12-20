@@ -16,7 +16,7 @@ function div(a, b) {
 }
 
 /**
- * The roots of a polynomial with real coefficients, highest power first (Durand–Kerner).
+ * The roots of a polynomial with real coefficients, highest power first (Durand-Kerner).
  * @param {number[]} coeffs leading coefficient non-zero
  * @param {number[][]} [guess] starting points [re, im], one per root (a previous gain's roots keep branches in order)
  * @returns {number[][]} roots as [re, im]
