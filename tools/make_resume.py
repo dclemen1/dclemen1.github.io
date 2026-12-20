@@ -12,8 +12,10 @@ con.row_factory = sqlite3.Row
 ctx = tailor.load_ctx(con, preview=True)
 
 # public copy: no phone number
-ctx["header"] = {k: v for k, v in ctx["header"].items() if k != "phone"}
-ctx["header"]["phone"] = "dclemen1.github.io"  # the portfolio site, in the slot the phone number used
+# the site goes in the phone slot (first on the line; the locked class prints a stray separator when phone is empty),
+# so drop Job Blaster's website entry to avoid printing it twice
+ctx["header"] = {k: v for k, v in ctx["header"].items() if k not in ("phone", "website")}
+ctx["header"]["phone"] = "dclemen1.github.io"
 
 # newest first: current UNB roles, then co-ops, then projects
 order = ["unb_ta", "unb_makerspace", "dti_coop", "thermtest_coop", "bluedrop_coop", "cubesat",
@@ -87,10 +89,15 @@ three = [ctx["bullets"][k]["text_latex"] for k in ("unb_bsce:mechatronics", "unb
 block = "".join(f"        \\item {t}\n" for t in three)
 assert block in tex
 tex = tex.replace(block, "        \\item " + "; ".join(three) + "\n")
-# the site address sits in the class's phone slot, which prints plain text: make it a link
+# the phone slot prints plain text: make the site address a link
 site = "phone={dclemen1.github.io}"
 assert site in tex
 tex = tex.replace(site, r"phone={\href{https://dclemen1.github.io}{dclemen1.github.io}}")
+# plain hyphens only, never en or em dashes: LaTeX turns "--" into an en dash and "---" into an em dash
+tex, n = re.subn(r"(\w) -- (\w)", r"\1 - \2", tex)
+assert n > 0, "no date ranges found"
+body = "\n".join(l.split("%")[0] for l in tex.splitlines())
+assert "--" not in body and "\u2013" not in body and "\u2014" not in body, "a dash is left in the resume"
 r = tailor.compile_tex(tex, OUT)
 print(r)
 fam_ok = {s["canonical"].lower() for s in bank if s["status"] == "familiar"}
