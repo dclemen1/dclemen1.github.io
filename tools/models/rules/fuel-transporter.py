@@ -3,9 +3,9 @@
 # out along the axles; the arm up off its bracket, opening along its servos' shafts (Z), with the plates
 # that sandwich each servo coming off above and below it; the claw out of the arm's foot, its fingers
 # opening, its servos lifting off and the fuel cup dropping out; the intake up out of the chassis along
-# its motor's shaft, then apart along it: shroud, impeller, cover, pins, motor; its servo off its collar.
+# its motor's shaft, then apart along it: shroud, impeller, cover, motor; its servo off its collar.
 # The intake is one mesh in the export: split it first (see README):
-#   split_solids.py IN OUT "Turbo Straight v10:1/COMPOUND/COMPOUND$" "Intake tube,Fan housing,Fan shroud,Housing pin"
+#   split_solids.py IN OUT "Turbo Straight v10:1/COMPOUND/COMPOUND$" "Intake tube,Fan housing,Fan shroud"
 AXIS = (0.695, 0.699, -0.171)  # the intake motor's shaft, measured from the model: up and out of the tube
 along = lambda d: tuple(round(a * d) for a in AXIS)
 ARM = 75   # the arm's lift off its bracket
@@ -44,8 +44,7 @@ RULES = [
     (r"^Fan shroud$", along(25)),
     (r"^Turbo 5cm NEW v2:1$", along(50)),
     (r"^Fan housing$", along(80)),
-    (r"^Housing pin$", along(105)),
-    (r"^type_fa130 v2:1$", along(130)),
+    (r"^type_fa130 v2:1$", along(115)),
     (r"Turbo Straight v10:1/SG90 - Micro Servo 9g - Tower Pro v6:1$", (0, 0, -40)),
     # the upright at the back
     (r"^Component24:1$", (-60, 0, 0)),

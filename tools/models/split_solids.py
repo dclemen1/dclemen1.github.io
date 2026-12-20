@@ -4,9 +4,9 @@ can be exploded on its own.
     python split_solids.py IN.glb OUT.glb PATH_REGEX NAME[,NAME...] [--min-tris N] [--list]
 
 PATH_REGEX picks the mesh node by its path of names from the root ("A:1/B:1/COMPOUND/COMPOUND").
-Triangles are joined only across edges that exactly two triangles share: where two solids touch, four
-triangles share an edge, so the solids come apart there. Pieces under --min-tris triangles (default 20;
-slivers left at the seams) go to the nearest real solid. The solids are sorted largest first (then by
+Triangles that share an edge belong to the same solid. Where solids touch, more triangles share an
+edge; there each triangle goes with the next face met turning around the edge into its own inside. Any
+pieces still open are then rejoined wherever that closes their open edges. Anything left under --min-tris triangles (default 20) goes to the nearest solid. The solids are sorted largest first (then by
 position) and named from the list: one name for each, or the last name repeats ("tube,shroud,pin").
 Each becomes a child node "<NAME>" of the old mesh node, sharing its vertices. --list prints the solids
 and writes nothing. A node already split (no mesh) is left alone, so this can be re-run.
@@ -61,13 +61,18 @@ if pa.get("normalized"):
 _, weld = np.unique(np.round(q, 6), axis=0, return_inverse=True)
 t = weld.ravel()[idx]
 
-# join triangles across edges that exactly two of them share
+# join triangles into solids. Across an edge that two triangles share, they belong together. Where solids
+# touch, more triangles share an edge; there each one belongs with the next face met turning around the
+# edge from it into its own inside (normals point out, and solids don't overlap).
 ntri = len(t)
+P = q.astype(float)
+nrm = np.cross(P[idx[:, 1]] - P[idx[:, 0]], P[idx[:, 2]] - P[idx[:, 0]])
 e = np.sort(np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]), axis=1)
 key = e[:, 0] * (int(t.max()) + 1) + e[:, 1]
 tri = np.tile(np.arange(ntri), 3)
+corner = np.repeat(np.arange(3), ntri)  # the edge starts at this corner of the triangle
 order = np.argsort(key, kind="stable")
-key, tri = key[order], tri[order]
+key, tri, corner = key[order], tri[order], corner[order]
 parent = np.arange(ntri)
 
 
@@ -78,22 +83,96 @@ def find(x):
     return x
 
 
+def union(a_, c_):
+    a_, c_ = find(a_), find(c_)
+    if a_ != c_:
+        parent[a_] = c_
+
+
 starts = np.flatnonzero(np.r_[True, key[1:] != key[:-1]])
 ends = np.r_[starts[1:], len(key)]
-for s, e2 in zip(starts, ends):
-    if e2 - s == 2:
-        a, c = find(tri[s]), find(tri[s + 1])
-        if a != c:
-            parent[a] = c
+for s_, e2 in zip(starts, ends):
+    if e2 - s_ == 2:
+        union(tri[s_], tri[s_ + 1])
+    elif e2 - s_ > 2:
+        ts, cs = tri[s_:e2], corner[s_:e2]
+        A = idx[ts, cs]                      # each triangle's edge runs A -> B in its own winding
+        B = idx[ts, (cs + 1) % 3]
+        C = idx[ts, (cs + 2) % 3]
+        a0 = idx[ts[0], cs[0]]
+        d = P[idx[ts[0], (cs[0] + 1) % 3]] - P[a0]
+        d /= np.linalg.norm(d) or 1
+        wing = P[C] - P[a0]
+        wing -= np.outer(wing @ d, d)
+        wl = np.linalg.norm(wing, axis=1)
+        ok = wl > 1e-12
+        ref = wing[np.argmax(ok)] / wl[np.argmax(ok)]
+        ang = np.arctan2(wing @ np.cross(d, ref), wing @ ref) % (2 * np.pi)
+        fwd = t[ts, cs] == t[ts[0], cs[0]]   # same direction along the edge as the first triangle
+        for i in range(len(ts)):
+            if not ok[i]:
+                continue
+            # turning from this face into its inside: the inside is -normal
+            sense = 1.0 if (-nrm[ts[i]]) @ np.cross(d, wing[i]) > 0 else -1.0
+            best, bestd = None, 9.0
+            for j in range(len(ts)):
+                if j == i or not ok[j] or fwd[j] == fwd[i]:
+                    continue
+                dd = ((ang[j] - ang[i]) * sense) % (2 * np.pi)
+                if 0 < dd < bestd:
+                    best, bestd = j, dd
+            if best is not None:
+                union(ts[i], ts[best])
 lab = np.array([find(i) for i in range(ntri)])
 
-# slivers go to the nearest real solid
-groups = {r: np.flatnonzero(lab == r) for r in set(lab)}
+# Joining only across two-triangle edges also cuts a solid into pieces wherever its own edges lie on
+# another solid's (a pin's rim on the hole it sits in). Put the pieces back: two pieces that share an
+# edge each has open (used once in it) belong together, as merging them closes it. Merge the pair that
+# closes the most edges, and repeat until no merge closes any.
+groups = {r: set(np.flatnonzero(lab == r).tolist()) for r in set(lab)}
+tri_edges = [set() for _ in range(ntri)]
+for s_, e2 in zip(starts, ends):
+    for j in range(s_, e2):
+        tri_edges[tri[j]].add(int(key[s_]))
+
+
+def open_edges(ts):
+    cnt = {}
+    for t_ in ts:
+        for e_ in tri_edges[t_]:
+            cnt[e_] = cnt.get(e_, 0) + 1
+    return {e_ for e_, c in cnt.items() if c == 1}
+
+
+opens = {r: open_edges(ts) for r, ts in groups.items()}
+while True:
+    holders = {}
+    for r, es in opens.items():
+        for e_ in es:
+            holders.setdefault(e_, []).append(r)
+    pairs = {}
+    for e_, rs in holders.items():
+        if len(rs) == 2:
+            pk = tuple(sorted(rs))
+            pairs[pk] = pairs.get(pk, 0) + 1
+    if not pairs:
+        break
+    a, c = max(pairs, key=pairs.get)
+    groups[a] |= groups.pop(c)
+    opens.pop(c)
+    opens[a] = open_edges(groups[a])
+for r, ts in groups.items():
+    lab[list(ts)] = r
+left = sum(len(es) for es in opens.values())
+if left:
+    print(f"note: {left} edges still open after rejoining the pieces")
+# anything still too small to be a solid goes to the nearest real one
 big = [r for r, ts in groups.items() if len(ts) >= MIN]
 for r, ts in groups.items():
     if len(ts) < MIN:
+        ts = np.array(sorted(ts))
         pts = q[idx[ts].ravel()]
-        best = min(big, key=lambda B: np.min(np.linalg.norm(q[np.unique(idx[groups[B]])][:, None] - pts[None], axis=2)))
+        best = min(big, key=lambda B: np.min(np.linalg.norm(q[np.unique(idx[np.flatnonzero(lab == B)])][:, None] - pts[None], axis=2)))
         lab[ts] = best
 M = L.world(g, n, par)
 solids = []

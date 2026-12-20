@@ -22,8 +22,8 @@ animation behind the viewer's Explode button. Unlike `tools/build.py`, these nee
    what was dropped and recoloured for each one.
 3. **Split joined parts** (if needed): a Fusion "COMPOUND" can come out as one mesh holding several
    solids. `split_solids.py IN.glb OUT.glb PATH_REGEX NAME,NAME,...` splits one into its solids, so
-   each can be exploded. Add `--list` to see the solids first. The fuel transporter's intake is split
-   this way; the command is at the top of its rules file.
+   each can be exploded. Add `--list` to see the solids first, and check each comes out whole. The
+   fuel transporter's intake is split this way; the command is at the top of its rules file.
 4. **Explode** (optional): give the model an animation named `explode`, as below. `build.py` sees
    it and adds the button by itself. Nothing goes in the Markdown.
 
