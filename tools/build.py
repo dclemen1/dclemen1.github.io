@@ -304,7 +304,7 @@ def blocks(lines: list[str], links: Links, indent: str) -> list[str]:
                                    f"<dd>{inline(v.strip(), links)}</dd>")
                 out.append(f"{indent}</dl>")
             elif kind == "links":
-                items = [inline(f.strip(), links) for f in inner if f.strip()]
+                items = [link_icon(inline(f.strip(), links)) for f in inner if f.strip()]
                 out.append(f'{indent}<p class="links">')
                 out += [f"{indent}  {x}" for x in items]
                 out.append(f"{indent}</p>")
@@ -372,6 +372,48 @@ def blocks(lines: list[str], links: Links, indent: str) -> list[str]:
     return out
 
 
+# The D-inside-C mark at the start of the header's title block, drawn inline so the stylesheet can colour it.
+MARK = ('<svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">'
+        '<path class="mark-c" d="M23.42 8.58A10.5 10.5 0 1 0 23.42 23.42" fill="none" stroke="currentColor"'
+        ' stroke-width="4.6"/><path class="mark-d" d="M12.4 11H14a5 5 0 0 1 0 10h-1.6z"/></svg>')
+
+
+# Icons for a "::: links" box, chosen by where the link goes: GitHub's and LinkedIn's marks, an envelope for
+# email, a page of text for a PDF. 16 x 16 paths from Bootstrap Icons (MIT), filled with the text colour.
+LINK_ICONS = [
+    ("github.com", "M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49"
+     "-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21"
+     " 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08"
+     "-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92"
+     ".08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0"
+     " .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"),
+    ("linkedin.com", "M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146"
+     "-1.175 1.146H1.175C.526 16 0 15.487 0 14.854V1.146zm4.943 12.248V6.169H2.542v7.225h2.401zm-1.2-8.212c.837"
+     " 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248-.822 0-1.359.54-1.359 1.248 0 .694.521 1.248"
+     " 1.327 1.248h.016zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662"
+     " 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016"
+     "-.025V6.169h-2.4c.03.678 0 7.225 0 7.225h2.4z"),
+    ("mailto:", "M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V4zm2-1a1 1 0 0 0-1 1v.217l7"
+     " 4.2 7-4.2V4a1 1 0 0 0-1-1H2zm13 2.383-4.708 2.825L15 11.105V5.383zm-.034 6.876-5.64-3.471L8 9.583l-1.326"
+     "-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741zM1 11.105l4.708-2.897L1 5.383v5.722z"),
+    (".pdf", "M5.5 7a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1h-5zM5 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0"
+     " 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5zM9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2"
+     " 2h8a2 2 0 0 0 2-2V4.5L9.5 0zm0 1v2A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1"
+     " 1-1h5.5z"),
+]
+
+
+def link_icon(a: str) -> str:
+    """Put the matching icon (if any) at the start of one <a> from a links box."""
+    m = re.match(r'<a href="([^"]*)">', a)
+    for key, path in LINK_ICONS:
+        if m and key in m.group(1):
+            svg = (f'<svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">'
+                   f'<path d="{path}"/></svg>')
+            return a[:m.end()] + svg + a[m.end():]
+    return a
+
+
 # ---------------------------------------------------------------- pages
 
 def output_for(source: Path) -> Path:
@@ -434,7 +476,7 @@ def head_and_header(title: str, description: str, root: str, current: str, unfin
         out.append('  <div class="wip-banner">Work in progress - not published. '
                    "Yellow boxes are drafts; grey boxes are notes to self; dashed boxes are pictures to add.</div>")
     out += ["", '  <header class="site-header">', '    <div class="inner">',
-            f'      <a class="site-name" href="{root}index.html">{NAME}</a>',
+            f'      <a class="site-name" href="{root}index.html" aria-label="{NAME}, home">{MARK}</a>',
             '      <nav class="site-nav">']
     for label, href, key in nav:
         cur = ' aria-current="page"' if key == current else ""
@@ -467,10 +509,13 @@ def build_project(source: Path, projects: list[tuple[Path, dict]]) -> str:
     links = Links(source, out_path)
     idx = [p for p, _ in projects].index(source)
     sec = section_of(meta)
-    main = ["  <main>", '    <article class="project">',
+    main = ["  <main>", f'    <article class="project" data-n="{idx + 1:02d}" data-total="{len(projects):02d}">',
             f'      <p class="kicker"><a href="../index.html#{sec[0]}">&larr; {sec[1]}</a></p>',
             f"      <h1>{inline(meta['title'], links)}</h1>"]
     main += lede(meta.get("intro", ""), links, "      ")
+    tags = "".join(f"<li>{inline(t.strip(), links)}</li>" for t in meta.get("tags", "").split(",") if t.strip())
+    if tags:
+        main.append(f'      <ul class="tags project-tags">{tags}</ul>')
     main.append("")
     main += blocks(body, links, "      ")
     prev_ = projects[idx - 1] if idx > 0 else None
@@ -514,7 +559,7 @@ def build_home(source: Path, projects: list[tuple[Path, dict]]) -> str:
         group = [(p, m) for p, m in projects if section_of(m)[0] == anchor]
         if not group:
             continue
-        main += ["", f'    <h2 class="section-title" id="{anchor}">{label}</h2>']
+        main += ["", f'    <h2 class="section-title" id="{anchor}" data-count="{len(group):02d}">{label}</h2>']
         if meta.get(f"{anchor}_intro"):
             main.append(f'    <p class="section-intro">{inline(meta[f"{anchor}_intro"], links)}</p>')
         main += ['    <div class="cards">']

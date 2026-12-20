@@ -9,7 +9,7 @@ I'm a mechatronics and controls engineering graduate student finishing a Master 
 
 I'm looking for work in mechatronics, test and validation, mechanical design, and control systems. The projects here cover that range: system identification and controller design, mechanical design for a research client, an embedded competition robot, and two software projects built with AI that I directed and tested.
 
-Over the past year I've also learned how to use AI well in engineering work: writing specifications precise enough to build from, setting rules for what it may and may not do, and checking what it produces against real hardware and data before trusting it.
+Over the past year I've also learned how to use AI well in engineering work. I write specifications precise enough to build from, set rules for what it may and may not do, and check what it produces against real hardware and data before I trust it.
 
 ## Experience
 
