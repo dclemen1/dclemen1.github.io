@@ -24,7 +24,7 @@
 
   <header class="site-header">
     <div class="inner">
-      <a class="site-name" href="../index.html" aria-label="Derek Clement, home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path class="mark-c" d="M23.42 8.58A10.5 10.5 0 1 0 23.42 23.42" fill="none" stroke="currentColor" stroke-width="4.6"/><path class="mark-d" d="M12.4 11H14a5 5 0 0 1 0 10h-1.6z"/></svg></a>
+      <a class="site-name" href="../index.html">Derek Clement</a>
       <nav class="site-nav">
         <a href="../index.html#projects">Projects</a>
         <a href="../about.html">About</a>
@@ -34,11 +34,10 @@
   </header>
 
   <main>
-    <article class="project" data-n="03" data-total="07">
+    <article class="project">
       <p class="kicker"><a href="../index.html#projects">&larr; Projects</a></p>
       <h1>Hand force manipulandum</h1>
       <p class="lede">Measuring finger forces for prosthesis research.</p>
-      <ul class="tags project-tags"><li>Mechanical design</li><li>Hydraulics</li><li>Sensors</li><li>Testing</li></ul>
 
       <dl class="facts">
         <dt>When</dt><dd>September 2024 - April 2025</dd>
@@ -97,7 +96,7 @@ document.querySelectorAll('model-viewer[data-explode]').forEach(function (mv) {
     btn.textContent = open ? 'Assemble' : 'Explode';
     var o = mv.getCameraOrbit();
     mv.cameraTarget = open && fr.t ? fr.t.map(function (v) { return v + 'm'; }).join(' ') : 'auto auto auto';
-    mv.cameraOrbit = o.theta + 'rad ' + o.phi + 'rad ' + (open ? Math.round(fr.r * 80) + '%' : 'auto');
+    mv.cameraOrbit = o.theta + 'rad ' + o.phi + 'rad ' + (open ? Math.round(fr.r * (fr.f || 80)) + '%' : 'auto');
     var from = pos, to = open ? 1 : 0, t0 = performance.now();
     cancelAnimationFrame(raf);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { seek(to); return; }

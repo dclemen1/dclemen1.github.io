@@ -44,7 +44,7 @@ A web app for Chrome or Edge using WebHID (the browser's interface to USB device
 
 ## My role
 
-I opened the amp, set up the capture rig, traced an early detection failure to a faulty USB cable, and ran every capture and every test on the amp. I set the safety rule: send the amp only commands that FUSE itself had sent. I made the product decisions too: song tones first, my own code rather than building on the GPL project, and sliders instead of knobs. The decoding, tools and editor code were written by Claude, Anthropic's AI model, within that rule, and I confirmed each step on the amp before the next one was built on it.
+I opened the amp, set up the capture rig, traced an early detection failure to a faulty USB cable, and ran every capture and every test on the amp. I set the safety rule: send the amp only commands that FUSE itself had sent. I made the product decisions too: song tones first, my own code rather than building on the GPL project, and sliders instead of knobs. The decoding, tools and editor code were written by Claude, Anthropic's AI model, within that rule, and each step was confirmed on the amp before the next was built on it.
 
 ## Status
 

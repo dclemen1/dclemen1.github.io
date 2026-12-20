@@ -1,15 +1,20 @@
 """Give a finished site GLB an "explode" clip from a table of per-part offsets.
 
-    python explode_rules.py IN.glb OUT.glb RULES.py [--bake] [--amount A]
+    python explode_rules.py IN.glb OUT.glb RULES.py [--bake] [--amount A] [--fit PERCENT]
 
-RULES.py defines RULES = [(regex on a node's name, (x, y, z) mm in the glTF world frame: Y up), ...].
+RULES.py defines RULES = [(regex, (x, y, z) mm in the glTF world frame: Y up), ...]. The regex is matched
+against the node's name, or, if it holds a "/", against its path of names from the root ("A:1/B:2/C:1"),
+to tell apart parts of the same name in different assemblies.
 Every node whose name matches gets wrapped in a holder node "explode:<name>" that moves it by that
 offset. Inside a matched node the same rule is not applied again (a part and its mesh child share
 a name), but other rules are, so offsets nest (an assembly moves, and a part inside it moves further).
 
+A model that already has an explode is first put back together, so a site model can be re-run.
 Default: writes the clip "explode" (0 s assembled -> 1.5 s exploded), with the exploded framing in the
 clip's extras, as explode_device.py does for hfm.glb (the site's build.py reads it).
 --bake: writes the exploded pose itself instead (no clip), for previews.
+--fit: how far the page backs the camera off when exploded, in % of the size ratio (the page's default is
+80). Raise it if parts near the camera are cut off at the viewer's edge.
 """
 import re, runpy, sys
 import numpy as np
@@ -19,9 +24,30 @@ import glblib as L
 src, dst, rules_file = sys.argv[1:4]
 BAKE = "--bake" in sys.argv
 AMOUNT = float(sys.argv[sys.argv.index("--amount") + 1]) if "--amount" in sys.argv else 1.0
-RULES = [(re.compile(rx), np.array(off, float) / 1000 * AMOUNT) for rx, off in runpy.run_path(rules_file)["RULES"]]
+FIT = float(sys.argv[sys.argv.index("--fit") + 1]) if "--fit" in sys.argv else None
+_rules = runpy.run_path(rules_file)
+RULES = [(re.compile(rx), np.array(off, float) / 1000 * AMOUNT) for rx, off in _rules["RULES"]]
+FIT = FIT or _rules.get("FIT")  # a rules file may set FIT = PERCENT; --fit overrides it
 
 g, b = L.read(src)
+# a model that already has an explode: undo it (drop the clip, take out the holder nodes), so this can be re-run
+g["animations"] = [a for a in g.get("animations", []) if a.get("name") != "explode"]
+if not g["animations"]:
+    del g["animations"]
+holder = lambda i: g["nodes"][i].get("name", "").startswith("explode:")
+if any(holder(i) for i in range(len(g["nodes"]))):
+    unwrap = lambda i: unwrap(g["nodes"][i]["children"][0]) if holder(i) else i
+    keep = [i for i in range(len(g["nodes"])) if not holder(i)]
+    new_i = {old: k for k, old in enumerate(keep)}
+    kids = {i: [new_i[unwrap(c)] for c in nd["children"]] for i, nd in enumerate(g["nodes"]) if "children" in nd}
+    for sc in g["scenes"]:
+        sc["nodes"] = [new_i[unwrap(c)] for c in sc["nodes"]]
+    for i, k in kids.items():
+        g["nodes"][i]["children"] = k
+    for an in g.get("animations", []):
+        for ch in an["channels"]:
+            ch["target"]["node"] = new_i[ch["target"]["node"]]
+    g["nodes"] = [g["nodes"][i] for i in keep]
 nodes = g["nodes"]
 par = L.parents(g)
 root = g["scenes"][g.get("scene", 0)]["nodes"][0]
@@ -55,16 +81,17 @@ moves = []  # (node, offset in its parent's frame)
 used = set()
 
 
-def walk(n, active):
+def walk(n, active, path=""):
+    path = path + "/" + name(n) if path else name(n)
     for k, (rx, off) in enumerate(RULES):
-        if k not in active and rx.search(name(n)):
+        if k not in active and rx.search(path if "/" in rx.pattern else name(n)):
             Wp = L.world(g, par[n], par)
             moves.append((n, np.linalg.solve(Wp[:3, :3], off)))
             active = active | {k}
             used.add(k)
             break
     for c in nodes[n].get("children", []):
-        walk(c, active)
+        walk(c, active, path)
 
 
 walk(root, frozenset())
@@ -113,6 +140,8 @@ if not BAKE:
         "explodedCentre": ((e_lo + e_hi) / 2).round(4).tolist(),
         "radiusRatio": round(float(np.linalg.norm(e_hi - e_lo) / np.linalg.norm(a_hi - a_lo)), 3),
     }
+    if FIT:
+        framing["fitPercent"] = FIT
     g["animations"] = [{"name": "explode", "samplers": samplers, "channels": channels,
                         "extras": {"framing": framing}}]
     print("framing", framing)

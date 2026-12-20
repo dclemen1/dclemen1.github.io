@@ -24,7 +24,7 @@
 
   <header class="site-header">
     <div class="inner">
-      <a class="site-name" href="../index.html" aria-label="Derek Clement, home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path class="mark-c" d="M23.42 8.58A10.5 10.5 0 1 0 23.42 23.42" fill="none" stroke="currentColor" stroke-width="4.6"/><path class="mark-d" d="M12.4 11H14a5 5 0 0 1 0 10h-1.6z"/></svg></a>
+      <a class="site-name" href="../index.html">Derek Clement</a>
       <nav class="site-nav">
         <a href="../index.html#projects">Projects</a>
         <a href="../about.html">About</a>
@@ -34,11 +34,10 @@
   </header>
 
   <main>
-    <article class="project" data-n="01" data-total="07">
+    <article class="project">
       <p class="kicker"><a href="../index.html#projects">&larr; Projects</a></p>
       <h1>Winch test bench: drivetrain characterization</h1>
       <p class="lede">Measuring a winch drivetrain well enough to trust a model of it.</p>
-      <ul class="tags project-tags"><li>System identification</li><li>Test &amp; validation</li><li>Python</li></ul>
 
       <dl class="facts">
         <dt>When</dt><dd>August 2026 - present</dd>
@@ -49,7 +48,7 @@
       <figure><img src="../assets/img/winch/bench.jpg" alt="The winch test bench. The 42 mm planetary DC motor stands on the blue worm gearbox, which turns the drum between the two aluminum arms. The absolute encoder is on the gearbox&#x27;s output shaft, and the guide roller runs the length of the drum" loading="lazy"><figcaption>The winch test bench. The 42 mm planetary DC motor stands on the blue worm gearbox, which turns the drum between the two aluminum arms. The absolute encoder is on the gearbox&#x27;s output shaft, and the guide roller runs the length of the drum</figcaption></figure>
       <figure><img src="../assets/img/winch/bench-front.jpg" alt="The drum and the guide roller seen square-on from the front, with a sling wound on the drum and the worm gearbox at the right" loading="lazy"><figcaption>The drum and the guide roller seen square-on from the front, with a sling wound on the drum and the worm gearbox at the right</figcaption></figure>
       <h2>Why a test bench</h2>
-      <p>My thesis is about controlling a winch that raises and lowers a sensor package below an ocean buoy. A controller is only as good as the model it is designed on, so before any control work I needed a model of the winch's drivetrain that I could trust, and to know where it can't be trusted.</p>
+      <p>My thesis is about controlling a winch that raises and lowers a sensor package below an ocean buoy. A controller is only as good as the model it is designed on, so before any control work I needed a model of the winch's drivetrain that I could trust, along with an honest account of where it can't be trusted.</p>
       <p>The bench is a dry version of the winch: a DC motor drives a drum through a 13:1 planetary gearbox and a 10:1 worm gear. An STM32 microcontroller runs the motor through an H-bridge with scripted test profiles, reads an absolute encoder on the worm output and a current and voltage sensor on the supply, and streams everything to a PC every 2 ms.</p>
       <figure><img src="../assets/img/winch/bench-layout.png" alt="Layout of the bench from above, with its parts: motor and coupler, worm gearbox, absolute encoder, drum, slip ring, bearings and supports" loading="lazy"><figcaption>Layout of the bench from above, with its parts: motor and coupler, worm gearbox, absolute encoder, drum, slip ring, bearings and supports</figcaption></figure>
       <h2>How I measured it</h2>
@@ -79,7 +78,7 @@
       <h2>What's next</h2>
       <p>Tests with a hanging weight and with the tether, to measure what no-load runs can't, then closed-loop depth control on the bench.</p>
       <h2>My role</h2>
-      <p>I inherited an early design for the bench and rebuilt most of it. I built it, ran every test on it, including the hand tests that overturned the free-play estimate, and checked every result against the hardware. I developed the firmware, the PC tools, the test plans and the analysis with Claude, Anthropic's AI model, and every number they produced traces back to a logged run.</p>
+      <p>I inherited an early design for the bench and rebuilt most of it. I built it, ran every test on it, including the hand tests that overturned the free-play estimate, and checked every result against the hardware. The firmware, the PC tools, the test plans and the analysis I developed in collaboration with Claude, Anthropic's AI model; every number they produced is traceable to a logged run.</p>
       <h2>Skills</h2>
       <p>Test design, system identification, uncertainty quantification, model validation on held-out data, data acquisition on an STM32, Python, 20-sim, AI-assisted engineering with Claude (specifying the work, setting its limits and checking every result against the hardware), reporting negative results.</p>
 
