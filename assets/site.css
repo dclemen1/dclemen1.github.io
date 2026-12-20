@@ -6,8 +6,8 @@
   --bg: #fafaf8;
   --surface: #ffffff;
   --line: #e2e4e7;
-  --accent: #1f5f8b;
-  --accent-soft: #e8f0f6;
+  --accent: #2d6a4f;
+  --accent-soft: #e6f0ea;
 
   /* Work-in-progress markers: these must all be gone before the site is published. */
   --draft-bg: #fff6dc;
@@ -31,8 +31,8 @@
     --bg: #14171b;
     --surface: #1b1f24;
     --line: #2d333b;
-    --accent: #7db4dc;
-    --accent-soft: #1d2a35;
+    --accent: #86cba3;
+    --accent-soft: #1b2b22;
     --draft-bg: #3a2f12;
     --draft-line: #c99400;
     --draft-ink: #f3d68a;
@@ -324,7 +324,7 @@ figure.model model-viewer:focus-visible { outline: 2px solid var(--accent); outl
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 .model-explode:hover { background: #f1f4f7; }
-.model-explode:focus-visible { outline: 2px solid #1f5f8b; outline-offset: 2px; }
+.model-explode:focus-visible { outline: 2px solid #2d6a4f; outline-offset: 2px; }
 
 /* Embedded page: the [embed: …] marker. The box is wider than the text column on a computer, so a game's
    editor and scope fit side by side, while the caption keeps the column's width. It shows a still and a
