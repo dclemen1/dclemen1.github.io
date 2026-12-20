@@ -28,7 +28,7 @@ Our client, a senior, couldn't give their dog, Rex, enough exercise in the winte
 - **Launch speed as a second safeguard.** If the sensors failed, the ball would still be gentle: 5 m/s at 10° from 10 inches up, peaking about a foot off the floor, below a collie's head and well below anything on the walls. It flies about 5.5 ft, then bounces and rolls down the hall. That needs the flywheels at about 1300 RPM.
 - **Frame and power.** 6061 aluminum angle, bolted rather than welded to keep cost down, with acrylic panels, on locking casters; 10.5 × 11.5 × 12.5 in. Four rechargeable D cells give about 500 launches, or it runs from the hallway outlet. An Arduino runs the sensors and motors.
 
-[model: ../../assets/models/ball-launcher.glb | The launcher's Inventor model in 3D: drag to turn it, and scroll or pinch to zoom. The acrylic panels are drawn see-through so the flywheels, motors and ball path inside can be seen. Screws, nuts and washers are left out | view: -135deg 60deg]
+[model: ../../assets/models/ball-launcher.glb | The launcher's Inventor model in 3D: drag to turn it, scroll or pinch to zoom, and press Explode to take it apart. The acrylic panels are drawn see-through so the flywheels, motors and ball path inside can be seen. Screws, nuts and washers are left out | view: -135deg 60deg]
 
 ![The launch mechanism inside the frame, from the design presentation](../../assets/img/ball-launcher/launch-section.jpg)
 
