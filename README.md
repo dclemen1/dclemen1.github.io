@@ -53,4 +53,6 @@ To publish a change:
 2. Commit here as usual.
 3. `python tools/publish.py`. It sends GitHub a snapshot of the committed files as one new commit, so the local history (drafts, notes to self) stays on this PC. The live site updates a minute or two later.
 
+`publish.py` first checks that GitHub has nothing this copy lacks: work published from another copy of the site (another PC or folder) would otherwise be undone. If it has, it lists that work and stops. `python tools/publish.py --pull` brings it in as one new commit, with the pages rebuilt; check the site, then publish again. If a source file was changed in the same place in both copies, it names the file for you to merge by hand. `--force` publishes over GitHub's work anyway.
+
 `NOTES-TO-SELF.md` is git-ignored and never published.

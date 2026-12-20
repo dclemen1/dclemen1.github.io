@@ -187,18 +187,35 @@ def explode_framing(glb: Path) -> dict | None:
 
 
 # The Explode button: hidden until the model loads, then it eases the "explode" clip from one end to the
-# other (instantly if the visitor asks for reduced motion) and backs the camera off to frame the parts
-# (to 80 % of the size ratio, or the model's own fitPercent: the viewer's own framing leaves a wide margin).
+# other (instantly if the visitor asks for reduced motion). The camera moves with the parts, on the same
+# easing, from wherever the visitor has put it: fully exploded it is backed off by the size ratio (to 80 % of
+# it, or the model's own fitPercent: the viewer's own framing leaves a wide margin) and re-aimed by as much
+# as the parts' centre moves, so the model stays the same size in the frame the whole way. Assemble undoes
+# exactly that, back to the visitor's view. The camera is set straight to each frame's place
+# (jumpCameraToGoal): model-viewer's own smoothing would reach it in a fifth of a second, ahead of the parts.
 # model-viewer seeks a clip (currentTime) only once it has played, and only if it doesn't loop: so on load
 # it plays the clip once and pauses it straight away at the start. Assemble runs the same eased motion
 # backwards, so the clip must never sit on its last instant (model-viewer would stop it there).
 MODEL_EXPLODE_SCRIPT = """  <script>
 document.querySelectorAll('model-viewer[data-explode]').forEach(function (mv) {
   var btn = mv.querySelector('.model-explode'), fr = JSON.parse(mv.dataset.explode);
-  var open = false, pos = 0, raf = 0;
+  var open = false, pos = 0, raf = 0, grow = fr.r * (fr.f || 80) / 100, shift = [0, 0, 0];
   // never the clip's last instant: model-viewer stops a clip that reaches its end, and it won't seek after
   function seek(p) { pos = p; mv.currentTime = Math.min(p, 0.999) * (mv.duration || 0); }
+  // the camera's distance and aim as they would be with the model assembled, from where they are now
+  function base() {
+    var o = mv.getCameraOrbit(), t = mv.getCameraTarget();
+    return { r: o.radius / (1 + (grow - 1) * pos), t: [t.x, t.y, t.z].map(function (v, i) { return v - shift[i] * pos; }) };
+  }
+  function aim(b, p) {
+    var o = mv.getCameraOrbit();
+    mv.cameraTarget = b.t.map(function (v, i) { return v + shift[i] * p + 'm'; }).join(' ');
+    mv.cameraOrbit = o.theta + 'rad ' + o.phi + 'rad ' + b.r * (1 + (grow - 1) * p) + 'm';
+    mv.jumpCameraToGoal();
+  }
   mv.addEventListener('load', function () {
+    var c = mv.getCameraTarget();  // the assembled model's centre: the viewer aims there on its own
+    if (fr.t) shift = [fr.t[0] - c.x, fr.t[1] - c.y, fr.t[2] - c.z];
     mv.addEventListener('play', function () {
       setTimeout(function () { mv.pause(); seek(0); btn.hidden = false; }, 50);
     }, { once: true });
@@ -207,15 +224,13 @@ document.querySelectorAll('model-viewer[data-explode]').forEach(function (mv) {
   btn.addEventListener('click', function () {
     open = !open;
     btn.textContent = open ? 'Assemble' : 'Explode';
-    var o = mv.getCameraOrbit();
-    mv.cameraTarget = open && fr.t ? fr.t.map(function (v) { return v + 'm'; }).join(' ') : 'auto auto auto';
-    mv.cameraOrbit = o.theta + 'rad ' + o.phi + 'rad ' + (open ? Math.round(fr.r * (fr.f || 80)) + '%' : 'auto');
-    var from = pos, to = open ? 1 : 0, t0 = performance.now();
+    var b = base(), from = pos, to = open ? 1 : 0, t0 = performance.now();
     cancelAnimationFrame(raf);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { seek(to); return; }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { seek(to); aim(b, to); return; }
     (function step(now) {
       var k = Math.min(1, (now - t0) / 1200), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
       seek(from + (to - from) * e);
+      aim(b, pos);
       if (k < 1) raf = requestAnimationFrame(step);
     })(t0);
   });
