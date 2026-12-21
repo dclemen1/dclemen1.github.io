@@ -29,7 +29,7 @@ PORT = 8790
 NAME = "Derek Clement"
 # The public address (README: GitHub Pages). Link previews need full URLs, so change this if the address changes.
 SITE_URL = "https://dclemen1.github.io"
-SHARE_DEFAULT = "assets/img/share.jpg"   # 1200 x 630 preview picture for pages without a `picture:`
+SHARE_DEFAULT = "assets/img/share-manipulandum.jpg"   # 1200 x 630 preview picture for pages without a `picture:`
 YEAR = "2026"
 
 
