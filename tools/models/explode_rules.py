@@ -30,24 +30,7 @@ RULES = [(re.compile(rx), np.array(off, float) / 1000 * AMOUNT) for rx, off in _
 FIT = FIT or _rules.get("FIT")  # a rules file may set FIT = PERCENT; --fit overrides it
 
 g, b = L.read(src)
-# a model that already has an explode: undo it (drop the clip, take out the holder nodes), so this can be re-run
-g["animations"] = [a for a in g.get("animations", []) if a.get("name") != "explode"]
-if not g["animations"]:
-    del g["animations"]
-holder = lambda i: g["nodes"][i].get("name", "").startswith("explode:")
-if any(holder(i) for i in range(len(g["nodes"]))):
-    unwrap = lambda i: unwrap(g["nodes"][i]["children"][0]) if holder(i) else i
-    keep = [i for i in range(len(g["nodes"])) if not holder(i)]
-    new_i = {old: k for k, old in enumerate(keep)}
-    kids = {i: [new_i[unwrap(c)] for c in nd["children"]] for i, nd in enumerate(g["nodes"]) if "children" in nd}
-    for sc in g["scenes"]:
-        sc["nodes"] = [new_i[unwrap(c)] for c in sc["nodes"]]
-    for i, k in kids.items():
-        g["nodes"][i]["children"] = k
-    for an in g.get("animations", []):
-        for ch in an["channels"]:
-            ch["target"]["node"] = new_i[ch["target"]["node"]]
-    g["nodes"] = [g["nodes"][i] for i in keep]
+L.unexplode(g)  # a model that already has an explode is put back together first, so this can be re-run
 nodes = g["nodes"]
 par = L.parents(g)
 root = g["scenes"][g.get("scene", 0)]["nodes"][0]

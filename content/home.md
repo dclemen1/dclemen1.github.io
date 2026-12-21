@@ -17,7 +17,7 @@ ai_intro: Software I conceived, designed and tested, with the code written by Cl
 ::: titleblock
 Discipline: Mechanical, mechatronics
 Focus: Design, testing, control
-Degree: MScE, UNB, 2027
+Degrees: BScE 2025, MScE 2027, Mechanical, UNB
 Published: IEEE CAOS 2026
 Based: Fredericton, NB
 :::

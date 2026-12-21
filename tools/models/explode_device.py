@@ -20,7 +20,16 @@ Stages
 
 Options: --machined F, --amount A, --anim, --lay DEG, --only NAME, --enclosure x,y,z, --thumb-amount K
 Offsets are in each unit's own frame (mm): +Z up the cylinders from the manifold, -Y out of the
-valve face; the thumb unit shares that frame. Top-level parts are in the root (CAD) frame.
+valve face; the thumb unit shares that frame. Top-level parts are in the root (CAD) frame, and the
+enclosure's own parts (ENCLOSURE) in the glTF world frame.
+
+The explode stage can be re-run on the site model: a model that already has an explode is put back
+together first. The enclosure's lid and body are one mesh in the export; split them first, or the
+enclosure only moves as a whole:
+    split_solids.py hfm.glb tmp.glb "Enclosure:1/COMPOUND/COMPOUND$" "Enclosure body,Enclosure lid"
+    explode_device.py tmp.glb hfm.glb --stage explode --anim
+The clip's framing also holds the tubes' centre (PIVOT), assembled and exploded: the site's viewers
+turn the model around it instead of around the middle of its bounding box.
 """
 import math, re, sys
 import numpy as np
@@ -59,6 +68,13 @@ THUMB = [
     (r"^Sliding Potentiometer", (0, 0, 180)),
     (r"^Thumb Load Cell holder:", (0, -45, 165)),
 ]
+# the enclosure, opened: the lid comes off its front (+Z, the way the enclosure itself moves out), then
+# the PCB slides out after it; glTF world mm, on top of the enclosure's own move
+ENCLOSURE = [
+    (r"^Enclosure lid$", (0, 0, 80)),
+    (r"^PCBV2:1$", (0, 0, 40)),
+]
+PIVOT = r"^Cylinder:\d$"  # the viewers turn the model around the centre of the finger units' tubes
 TOP = [(r"^Enclosure:", (-150, -60, 0))]  # world: 150 mm to the side (away from the thumb), 60 mm forward
 ENC = opt("--enclosure")  # world mm "x,y,z" (glTF frame, before --lay)
 if ENC:
@@ -66,6 +82,7 @@ if ENC:
     TOP[0] = (r"^Enclosure:", (wx, -wz, wy))
 
 g, b = L.read(src)
+L.unexplode(g)
 nodes = g["nodes"]
 par = L.parents(g)
 leaf = lambda i: nodes[i].get("name", "").split("/")[-1]
@@ -74,6 +91,12 @@ root = g["scenes"][g.get("scene", 0)]["nodes"][0]
 
 def is_unit(i):
     return re.match(r"New Single Digit:\d$", leaf(i))
+
+
+def ancestors(i):
+    while i in par:
+        i = par[i]
+        yield i
 
 
 def is_thumb(i):
@@ -200,7 +223,21 @@ def explode():
         elif is_thumb(i):
             apply(i, THUMB, THUMB_AMOUNT)
     apply(root, TOP)
+    for rx, off in ENCLOSURE:  # world offsets, so put into each part's parent frame
+        hit = [i for i in range(len(nodes)) if re.search(rx, leaf(i))
+               and any(re.match(r"Enclosure:\d$", leaf(a)) for a in ancestors(i))]
+        if not hit:
+            print("WARNING: no part matches", rx, "(is the enclosure split? see the top of this file)")
+        for i in hit:
+            d = np.linalg.solve(L.world(g, par[i], par)[:3, :3], np.array(off, float) / 1000 * AMOUNT)
+            add_move(i, np.zeros(3), d)
 
+    tubes = [i for i in range(len(nodes)) if re.search(PIVOT, leaf(i))]
+
+    def tube_centre(par):
+        lo, hi = zip(*(L.world_bbox(g, b, i, par) for i in tubes))
+        return ((np.min(lo, 0) + np.max(hi, 0)) / 2).round(4).tolist()
+    pivot = tube_centre(par)
     assembled = L.world_bbox(g, b, root, par)
     anim = []
     for n, (base, full) in moves.items():
@@ -218,6 +255,7 @@ def explode():
     for h, base, full in anim:  # measure the exploded box with the offsets baked in for a moment
         nodes[h]["translation"] = full.tolist()
     exploded = L.world_bbox(g, b, root, p2)
+    exploded_pivot = tube_centre(p2)
     for h, base, full in anim:
         nodes[h]["translation"] = base.tolist()
     t_acc = add_acc([[0.0], [1.5]], "SCALAR", True)
@@ -230,6 +268,8 @@ def explode():
         "assembledCentre": ((a_lo + a_hi) / 2).round(4).tolist(),
         "explodedCentre": ((e_lo + e_hi) / 2).round(4).tolist(),
         "radiusRatio": round(float(np.linalg.norm(e_hi - e_lo) / np.linalg.norm(a_hi - a_lo)), 3),
+        "pivot": pivot,
+        "explodedPivot": exploded_pivot,
     }
     g["animations"] = [{"name": "explode", "samplers": samplers, "channels": channels,
                         "extras": {"framing": framing}}]

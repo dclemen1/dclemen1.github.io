@@ -87,6 +87,11 @@ Lessons from the first three models:
 | `dequant.py` | Turns a compressed GLB back into plain floats, for the snapshot tool |
 
 `hfm.glb` was made with `explode_device.py --stage prep`, then `process_glb.py`, then
-`explode_device.py --stage explode --anim`. The ball launcher was made by running `explode_rules.py`
+`split_solids.py` (the enclosure's lid off its body; the command is at the top of `explode_device.py`),
+then `explode_device.py --stage explode --anim`. That last step can be re-run on the site's copy. It also
+stores a pivot, the centre of the finger units' tubes, in the clip's framing: `build.py` points both
+viewers there (`camera-target`), so the model turns around the tubes rather than the middle of its box.
+
+The ball launcher was made by running `explode_rules.py`
 on the model that was already on the site; the fuel transporter by `split_solids.py` (the intake),
 then `explode_rules.py`.

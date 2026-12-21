@@ -81,6 +81,29 @@ def subtree(g, n):
     return out
 
 
+def unexplode(g):
+    """Put a model that already has an explode back together, in place: drop the "explode" clip and take
+    out the "explode:<name>" holder nodes, so the explode scripts can be re-run on a site model."""
+    g["animations"] = [a for a in g.get("animations", []) if a.get("name") != "explode"]
+    if not g["animations"]:
+        del g["animations"]
+    holder = lambda i: g["nodes"][i].get("name", "").startswith("explode:")
+    if not any(holder(i) for i in range(len(g["nodes"]))):
+        return
+    unwrap = lambda i: unwrap(g["nodes"][i]["children"][0]) if holder(i) else i
+    keep = [i for i in range(len(g["nodes"])) if not holder(i)]
+    new_i = {old: k for k, old in enumerate(keep)}
+    kids = {i: [new_i[unwrap(c)] for c in nd["children"]] for i, nd in enumerate(g["nodes"]) if "children" in nd}
+    for sc in g["scenes"]:
+        sc["nodes"] = [new_i[unwrap(c)] for c in sc["nodes"]]
+    for i, k in kids.items():
+        g["nodes"][i]["children"] = k
+    for an in g.get("animations", []):
+        for ch in an["channels"]:
+            ch["target"]["node"] = new_i[ch["target"]["node"]]
+    g["nodes"] = [g["nodes"][i] for i in keep]
+
+
 def world_bbox(g, binc, n, par=None):
     """bbox (min,max) of all meshes under node n, in world coords (uses accessor min/max corners)."""
     par = par if par is not None else parents(g)

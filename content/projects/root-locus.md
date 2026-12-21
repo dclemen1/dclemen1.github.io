@@ -4,7 +4,7 @@ order: 9
 section: ai
 description: A programming game that teaches feedback control, from on-off switching to the Smith predictor, through six species of dynamic plant.
 intro: A programming game where farming is feedback control.
-card: A programming game where every crop is a control system. Players write Python-like scripts that keep six kinds of dynamic plant on their setpoints, learning control from on-off switching to the Smith predictor along the way.
+card: A farming game that introduces controls engineering. Players write Python-like scripts to keep six kinds of dynamic plant on their setpoints, working up from on-off switching to the Smith predictor.
 result: Playable in the browser
 tags: Control design, Simulation, JavaScript
 picture: ../../assets/img/root-locus/game.png

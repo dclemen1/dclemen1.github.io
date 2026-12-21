@@ -135,6 +135,13 @@ MODEL = r"\[model:\s*([^|\]\s]+)\s*(?:\|\s*([^|\]]*?))?\s*(?:\|\s*view:\s*([^|\]
 MODEL_VIEWER = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"
 
 
+def pivot_attr(framing: dict | None) -> str:
+    """camera-target for a model that sets its own pivot (see explode_framing): the viewer turns it there."""
+    if not framing or not framing.get("p"):
+        return ""
+    return ' camera-target="' + " ".join(f"{v:g}m" for v in framing["p"]) + '"'
+
+
 def model_html(m: re.Match, links: Links) -> str:
     src = links.fix(m.group(1))
     caption = m.group(2) or ""
@@ -154,7 +161,7 @@ def model_html(m: re.Match, links: Links) -> str:
     framing = explode_framing(model_file)
     if framing is not None:
         data = html.escape(json.dumps(framing, separators=(",", ":")))
-        explode = f' animation-name="explode" max-camera-orbit="auto auto 400%" data-explode="{data}"'
+        explode = f' animation-name="explode" max-camera-orbit="auto auto 400%" data-explode="{data}"{pivot_attr(framing)}'
         button = '<button type="button" class="model-explode" hidden>Explode</button>'
     return (f'<figure class="model"><model-viewer src="{src}"{poster}{view} alt="{alt}" camera-controls'
             ' touch-action="pan-y" loading="lazy" reveal="auto" interaction-prompt="auto"'
@@ -165,9 +172,11 @@ def model_html(m: re.Match, links: Links) -> str:
 def explode_framing(glb: Path) -> dict | None:
     """If the GLB has an animation named "explode", where the camera should look when it is exploded:
     {"t": centre of the exploded model in metres, "r": its size against the assembled model's,
-    "f": how far to back the camera off, in % of that ratio, if the model sets it}.
+    "f": how far to back the camera off, in % of that ratio, if the model sets it,
+    "p": the point the viewer turns the model around, if the model sets one, in metres}.
     The model's pipeline stores this in the animation's extras (framing.explodedCentre, framing.radiusRatio,
-    framing.fitPercent)."""
+    framing.fitPercent, framing.pivot). A model with a pivot follows it when exploded (framing.explodedPivot)
+    instead of the exploded parts' centre."""
     try:
         with open(glb, "rb") as f:
             head = f.read(20)
@@ -182,6 +191,9 @@ def explode_framing(glb: Path) -> dict | None:
             out = {"t": fr.get("explodedCentre"), "r": fr.get("radiusRatio", 1.6)}
             if "fitPercent" in fr:
                 out["f"] = fr["fitPercent"]
+            if fr.get("pivot"):
+                out["p"] = fr["pivot"]
+                out["t"] = fr.get("explodedPivot", fr["pivot"])
             return out
     return None
 
@@ -312,7 +324,7 @@ def hero_model_html(value: str, links: Links) -> str:
     explode, button = "", ""
     if framing is not None:
         data = html.escape(json.dumps(framing, separators=(",", ":")))
-        explode = f' animation-name="explode" data-explode="{data}"'
+        explode = f' animation-name="explode" data-explode="{data}"{pivot_attr(framing)}'
         button = '<button type="button" class="hero-explode" hidden>Explode</button>'
     alt = html.escape(strip_tags(caption) or "3D model")
     return ('<figure class="hero-model">'
