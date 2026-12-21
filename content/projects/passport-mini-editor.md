@@ -7,6 +7,7 @@ intro: Reverse-engineering an amp's USB protocol to replace a discontinued app.
 card: A replacement for Fender's discontinued FUSE amp editor, built by reverse-engineering the amp's USB protocol from captured traffic. It finds a song's guitar tone among ~8,800 community presets and loads it onto the amp in one click.
 result: Editing, song search, backup and restore work on the amp
 tags: USB protocol analysis, Test design, JavaScript
+areas: Testing, Software
 picture: ../../assets/img/passport/editor.png
 ---
 
@@ -31,14 +32,14 @@ The Fender Passport Mini is a small modelling guitar amp, set up from a PC over 
 
 ## Writing to the amp safely
 
-The tools send only packets whose format appeared in a FUSE capture, and never firmware traffic. Every write test reads the change back from the amp. The first test sent 264 commands, all acknowledged. The first save-and-restore test wrote 26 presets, and every one read back exactly. The editor backs up all 24 of the amp's presets before the first save of each session.
+The tools send only packets whose format appeared in a FUSE capture, and never firmware traffic. Every write test reads the change back from the amp. The first test sent 264 commands, all acknowledged. The first save-and-restore test saved two songs to the amp, then restored all 24 of its presets from the backup. All 26 writes read back exactly. The editor backs up all 24 of the amp's presets before the first save of each session.
 
 ## The editor
 
 A web app for Chrome or Edge using WebHID (the browser's interface to USB devices), in plain JavaScript, served locally.
 
 - Live editing with sliders for the amp and its four effects, with changes read back from the amp.
-- Song search over a community archive of about 9,900 FUSE presets made for Fender's Mustang amps. A survey of the archive showed that 86.5% use only models the Passport has, so they convert directly. The index holds 8,843 entries, and a search takes about 20 ms.
+- Song search over a community archive of about 9,900 FUSE presets made for Fender's Mustang amps. A survey of the archive showed that 86.5% use only models the Passport has, so they convert directly; the rest need at least one substitute model. With duplicates merged, the index holds 8,843 entries, and a search takes about 20 ms.
 - Forgiving search shaped by real use. It tolerates typos ("Reptillia" finds "Reptilia") and run-together words ("acdc" finds "AC/DC"), and it shows why each result matched.
 - Try a preset live, save it to one of the amp's 24 slots, and back up or restore all of them.
 - Every session is logged, packets and actions both, so bugs can be diagnosed from the log. A failed connect after power-on was traced to the amp's empty answer to the first hello. A capture of FUSE meeting the same empty answer confirmed the fix. The same logs exposed leaked event listeners that made the interface flicker.

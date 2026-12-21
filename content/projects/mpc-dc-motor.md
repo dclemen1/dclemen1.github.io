@@ -7,6 +7,7 @@ intro: From open-loop tests to a model predictive controller running on real har
 card: Identified a small DC motor from pseudo-random tests, then ran a model predictive controller on it in real time, with MATLAB in the loop and an Arduino as the I/O.
 result: 90 % of a 200 RPM step in 0.21 s, no steady-state error
 tags: System identification, MPC, MATLAB
+areas: Mechatronics, Controls
 picture: ../../assets/img/mpc/hardware-step.png
 share: ../../assets/img/mpc/rig.jpg
 ---
@@ -28,18 +29,18 @@ A term-long controls project in three stages, each presented to the class: model
 
 ![The rig: the geared DC motor and its encoder in a printed mount (right), the L298N H-bridge driver board (left) and the barrel-jack power input. The Arduino that reads the encoder and sets the PWM is off to the side](../../assets/img/mpc/rig.jpg)
 
-## Stage 1: a first model and a PI controller
+## A first model and a PI controller
 
 Open-loop step tests from 10 to 100 % PWM gave a first-order model: about 1.22 RPM per PWM count, with a time constant that fell from 0.2 s at low speed to 0.09 s at full speed, a first sign that the motor isn't quite linear. I tuned a PI controller for 10 % overshoot and a 0.3 s settling time, then fixed integrator windup at the PWM limits by unwinding the integral whenever the output saturates in the direction of the error.
 
-## Stage 2: MPC in simulation
+## MPC in simulation
 
 Following Wang's formulation (*Model Predictive Control System Design and Implementation Using MATLAB*), the plant is augmented with an integrator, so the controller chooses changes in the input rather than the input itself. I simulated step, ramp and sine setpoints while varying the prediction horizon, the control horizon and the weight on control effort, to see what each one does before touching hardware.
 
-## Stage 3: identifying the motor properly
+## Identifying the motor properly
 
 - **Test signal.** The Arduino drove the motor with pseudo-random PWM between full reverse and full forward, each level held for 0.5 to 1 s, for about 100 s. MATLAB logged time, speed and command over serial. One recording trained the models; a second one validated them.
-- **Model choice.** In MATLAB's System Identification app the best fit was a state-space model with a disturbance term, but my controller had no disturbance model, so I chose the next best: a two-pole transfer function (on the validation recording the candidate models fit at 94-95 %), *G*(*s*) = 204.6 / (*s*<sup>2</sup> + 28.73 *s* + 164.7), with poles at about −7.9 and −20.8 rad/s. Its steady-state gain, 1.24 RPM per PWM count, agrees with the 1.22 from the stage 1 step tests.
+- **Model choice.** In MATLAB's System Identification app the best fit was a state-space model with a disturbance term, but my controller had no disturbance model, so I chose the next best: a two-pole transfer function (on the validation recording the candidate models fit at 94-95 %), *G*(*s*) = 204.6 / (*s*<sup>2</sup> + 28.73 *s* + 164.7), with poles at about −7.9 and −20.8 rad/s. Its steady-state gain, 1.24 RPM per PWM count, agrees with the 1.22 from the first step tests.
 - **A timing bug.** My first models were poor because I assumed a 20 ms sample time, when the real interval was 2 to 5 ms and irregular. Once the logs used the actual timestamps, the models fit well.
 
 ![Motor speed on the validation recording against the outputs of the candidate models, with their fit percentages, in MATLAB's System Identification app](../../assets/img/mpc/identification-validation.png)
@@ -51,7 +52,7 @@ Following Wang's formulation (*Model Predictive Control System Design and Implem
 - **Tests.** Steps, ramps, sines, a chirp, a smooth sigmoid, a triangle wave, superimposed sines and random steps, up to 200 RPM.
 - **Result.** On a step from rest to 200 RPM, the motor reached 90 % of the setpoint in 0.21 s and was within 5 % by 0.24 s, then held 200 RPM with no steady-state error. From 1 s on, the speed varied by 1.3 RPM (one standard deviation), and its largest dip was 5.4 RPM below the setpoint.
 
-![A harder setpoint on the real motor, made of superimposed sines and dipping below zero: measured speed against the setpoint (top) and the command (bottom)](../../assets/img/mpc/hardware-tracking.png)
+![A harder setpoint on the real motor, a sine multiplied by a chirp plus a triangle wave, dipping below zero: measured speed against the setpoint (top) and the command (bottom)](../../assets/img/mpc/hardware-tracking.png)
 
 ## My role
 

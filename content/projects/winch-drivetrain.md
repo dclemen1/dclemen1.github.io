@@ -7,6 +7,7 @@ intro: Measuring a winch drivetrain well enough to trust a model of it.
 card: A test bench for my thesis winch, and the measurements behind its model: motor constants, friction, breakaway, backlash and dynamics, each with its uncertainty, checked against runs the fit never saw.
 result: Model matches unseen runs within 1-2 % in speed
 tags: System identification, Test & validation, Python
+areas: Mechatronics, Controls, Testing
 picture: ../../assets/img/winch/bench.jpg
 ---
 
@@ -58,7 +59,7 @@ Driven with the logged voltage, the identified model reproduces the motor speed 
 
 The validation also corrected the model. As first built, the 20-sim model rang after every stop and had a current limit the real driver doesn't have. Both were fixed on one day's data and confirmed on the other's.
 
-![A step sweep held out of every fit: drum speed and motor current measured on the bench against the 20-sim model, driven by the same logged voltage](../../assets/img/winch/twin-validation-stepsweep.png)
+![A step sweep held out of every fit: drum speed and motor current measured on the bench against the 20-sim model, driven by the same logged voltage. The bench current is plotted only on the steady plateaus, so the spikes at each step are the model's alone](../../assets/img/winch/twin-validation-stepsweep.png)
 
 ## What didn't hold up
 

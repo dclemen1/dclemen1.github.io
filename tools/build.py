@@ -70,8 +70,22 @@ class Links:
         target = (self.source_dir / path).resolve()
         if target.suffix == ".md":
             target = output_for(target)
-        rel = os.path.relpath(target, self.output_dir).replace("\\", "/")
-        return rel + ("#" + frag if frag else "")
+        return self.rel(target) + ("#" + frag if frag else "")
+
+    def rel(self, target: Path) -> str:
+        """A file's address as seen from the HTML page."""
+        return os.path.relpath(target, self.output_dir).replace("\\", "/")
+
+
+# A number and its unit stay on one line: "1-2 %", "0.21 s".
+UNIT = re.compile(r"(?<=\d) (?=(?:%|°C|Ω|mN·m|N·m|N|kg|g|lb|mm|cm|m|in|ft|ms|s|Hz|RPM|mAh|A|V|W)(?![\w·]))")
+
+
+def plain(text: str) -> str:
+    """Text escaped for HTML, with a number and its unit kept on one line: a non-breaking space between them,
+    and in a range ("1-2 %") a word joiner after the hyphen."""
+    text = UNIT.sub("&nbsp;", html.escape(text, quote=False))
+    return re.sub(r"(?<=\d)-(?=\d[\d.,]*&nbsp;)", "-&#8288;", text)
 
 
 def inline(text: str, links: Links) -> str:
@@ -88,7 +102,7 @@ def inline(text: str, links: Links) -> str:
         r"|(&[a-zA-Z#0-9]+;)"                         # entity, kept as is
     )
     for m in pattern.finditer(text):
-        out.append(html.escape(text[pos:m.start()], quote=False))
+        out.append(plain(text[pos:m.start()]))
         pos = m.end()
         g = m.groups()
         if g[0] is not None:
@@ -106,7 +120,7 @@ def inline(text: str, links: Links) -> str:
             out.append(f"<em>{inline(g[8], links)}</em>")
         else:
             out.append(g[9] or g[10])
-    out.append(html.escape(text[pos:], quote=False))
+    out.append(plain(text[pos:]))
     return "".join(out)
 
 
@@ -158,13 +172,26 @@ def size_attrs(path: Path) -> str:
     return f' width="{size[0]}" height="{size[1]}"' if size else ""
 
 
+def poster_beside(path: Path, suffix: str = "-poster") -> Path | None:
+    """The still picture kept beside a video or model, named like it with "-poster" (or suffix) added."""
+    for ext in (".webp", ".jpg", ".png"):
+        p = path.with_name(path.stem + suffix + ext)
+        if p.exists():
+            return p
+    return None
+
+
 def figure_html(m: re.Match, links: Links) -> str:
     """One picture or video line as a <figure>, its alt text doubling as the caption."""
     src = links.fix(m.group(2))
     alt = html.escape(m.group(1))
-    cap = f"<figcaption>{alt}</figcaption>" if alt else ""
+    cap = f"<figcaption>{plain(m.group(1))}</figcaption>" if alt else ""
     if src.lower().endswith((".mp4", ".webm")):
-        return f'<figure><video src="{src}" controls muted loop playsinline preload="metadata"></video>{cap}</figure>'
+        # a picture beside the video named <name>-poster.webp, .jpg or .png shows until it plays; the video
+        # itself is then fetched only when the visitor presses play
+        still = poster_beside((links.source_dir / m.group(2)).resolve())
+        load = f'preload="none" poster="{links.rel(still)}"{size_attrs(still)}' if still else 'preload="metadata"'
+        return f'<figure><video src="{src}" controls muted loop playsinline {load}></video>{cap}</figure>'
     dims = size_attrs((links.source_dir / m.group(2)).resolve())
     return f'<figure><img src="{src}" alt="{alt}"{dims} loading="lazy">{cap}</figure>'
 
@@ -194,13 +221,8 @@ def model_html(m: re.Match, links: Links) -> str:
     caption = m.group(2) or ""
     alt = html.escape(strip_tags(caption) or "3D model")
     model_file = (links.source_dir / m.group(1)).resolve()
-    poster = ""
-    for ext in (".webp", ".jpg", ".png"):
-        p = model_file.with_name(model_file.stem + "-poster" + ext)
-        if p.exists():
-            rel = os.path.relpath(p, links.source_dir).replace("\\", "/")
-            poster = f' poster="{links.fix(rel)}"'
-            break
+    still = poster_beside(model_file)
+    poster = f' poster="{links.rel(still)}"' if still else ""
     view = f' camera-orbit="{html.escape(m.group(3))} auto"' if m.group(3) else ""
     cap = f"<figcaption>{inline(caption, links)}</figcaption>" if caption else ""
     # A model with an animation named "explode" gets an Explode button over the viewer (see MODEL_EXPLODE_SCRIPT).
@@ -301,12 +323,14 @@ document.querySelectorAll('model-viewer[data-explode]').forEach(function (mv) {
 # to turn it, right-drag (two fingers on a phone) to move it, and press Explode. Tilt is kept between 52 and
 # 82 degrees and a move is held within 30 % of the model's size of its centre, so it can't be lost out of the
 # frame; about 2 s after the visitor lets go it glides back to its home tilt and centre (the exploded parts'
-# centre when exploded), and the slow spin resumes from wherever they left it facing. The explode moves the
+# centre when exploded), and the slow spin resumes from wherever they left it facing. A visitor who asks for
+# reduced motion gets no spin. The explode moves the
 # camera with the parts, as on the project pages, keeping the visitor's move. It fades in once loaded.
 HERO_MODEL_SCRIPT = """  <script>
 (function () {
   var mv = document.querySelector(".hero-model model-viewer");
   if (!mv) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) mv.removeAttribute("auto-rotate");
   var cap = mv.parentNode.querySelector(".cap");   // on a touch screen a move is two fingers, not a right-drag
   if (cap && matchMedia("(hover: none)").matches) cap.innerHTML = cap.innerHTML.replace("right-drag", "two fingers");
   var btn = mv.querySelector(".hero-explode"), fr = JSON.parse(mv.dataset.explode || '{"r":1}');
@@ -374,14 +398,10 @@ def hero_model_html(value: str, links: Links) -> str:
         explode = f' animation-name="explode" data-explode="{data}"{pivot_attr(framing)}'
         button = '<button type="button" class="hero-explode" hidden>Explode</button>'
     alt = html.escape(strip_tags(caption) or "3D model")
-    # the model's poster picture fills the box while the model loads, then fades out as the model fades in
-    poster = ""
-    for ext in (".webp", ".jpg", ".png"):
-        p = model_file.with_name(model_file.stem + "-poster" + ext)
-        if p.exists():
-            rel = os.path.relpath(p, links.source_dir).replace("\\", "/")
-            poster = f'<img class="hero-poster" src="{links.fix(rel)}" alt=""{size_attrs(p)}>'
-            break
+    # A still fills the box while the model loads, then fades out as the model fades in. <name>-hero.webp has a
+    # clear background, so it suits both themes; <name>-poster has the project page's light grey one.
+    still = poster_beside(model_file, "-hero") or poster_beside(model_file)
+    poster = f'<img class="hero-poster" src="{links.rel(still)}" alt=""{size_attrs(still)}>' if still else ""
     return (f'<figure class="hero-model">{poster}'
             f'<model-viewer src="{links.fix(path)}" camera-orbit="35deg 68deg auto" field-of-view="22deg"'
             ' min-camera-orbit="auto 52deg auto" max-camera-orbit="auto 82deg 400%" auto-rotate'
@@ -621,6 +641,16 @@ def share_tags(title: str, description: str, source: Path, meta: dict) -> list[s
             '  <meta name="twitter:card" content="summary_large_image">']
 
 
+def person_data(description: str, body_html: str) -> str:
+    """Structured data for the home page: tells search engines whose site this is and which profiles are the same person."""
+    profiles = re.findall(r'href="(https://(?:github\.com/[\w-]+|www\.linkedin\.com/in/[\w-]+))"', body_html)
+    data = {"@context": "https://schema.org", "@type": "Person", "name": NAME, "url": f"{SITE_URL}/",
+            "description": description, "image": f"{SITE_URL}/assets/img/headshot.jpg",
+            "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of New Brunswick"},
+            "sameAs": list(dict.fromkeys(profiles))}
+    return '  <script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c") + "</script>"
+
+
 def head_and_header(title: str, description: str, root: str, current: str, unfinished: bool,
                     source: Path, share: list[str] | None = None) -> list[str]:
     nav = [("Projects", f"{root}index.html#projects", "projects"),
@@ -725,6 +755,109 @@ def section_of(meta: dict) -> tuple[str, str]:
     return SECTIONS[meta.get("section", "").strip().lower()]
 
 
+# The home page's filter: each project's "areas:" line picks from this list, and each area in use gets a button,
+# in this order. The first four are the kinds of work the About page says Derek is looking for.
+AREAS = ["Mechanical", "Mechatronics", "Controls", "Testing", "Software"]
+
+
+def area_key(area: str) -> str:
+    """An area's name in the page's address and in data-areas: "Test rigs" -> "test-rigs"."""
+    return re.sub(r"[^a-z0-9]+", "-", area.lower()).strip("-")
+
+
+def areas_of(path: Path, meta: dict) -> list[str]:
+    """The areas on a project's "areas:" line. Stops the build on one that isn't in AREAS, so a typo can't
+    become a button of its own."""
+    known = {a.lower(): a for a in AREAS}
+    out = []
+    for name in (a.strip() for a in meta.get("areas", "").split(",")):
+        if name and name.lower() not in known:
+            raise SystemExit(f"Unknown area '{name}' in content/{path.relative_to(CONTENT).as_posix()}."
+                             f" Use: {', '.join(AREAS)}. (To add an area, put it in AREAS in tools/build.py.)")
+        if name and known[name.lower()] not in out:
+            out.append(known[name.lower()])
+    return out
+
+
+def filter_html(projects: list[tuple[Path, dict]]) -> list[str]:
+    """The row of area buttons above the cards. It is hidden in the HTML and FILTER_SCRIPT shows it, so without
+    JavaScript there is no dead row of buttons, just every card."""
+    used = [a for p, m in projects for a in areas_of(p, m)]
+    if not used:
+        return []
+    buttons = [("", "All", len(projects))] + [(area_key(a), a, used.count(a)) for a in AREAS if a in used]
+    out = ['      <div class="filter" role="group" aria-labelledby="filter-label" hidden>',
+           '        <span class="filter-label" id="filter-label">Filter by area</span>']
+    for key, label, count in buttons:
+        out.append(f'        <button type="button" data-area="{key}" data-label="{html.escape(label)}"'
+                   f' aria-pressed="{"false" if key else "true"}">{html.escape(label)} <span>{count}</span></button>')
+    out += [f'        <p class="filter-status" role="status" aria-live="polite">Showing all {len(projects)} projects</p>',
+            "      </div>"]
+    return out
+
+
+# The filter: one area at a time; pressing the pressed button again goes back to All. A section with no card left
+# is hidden whole. The choice is kept in the address (index.html?area=controls#projects), so a filtered view can
+# be sent as a link, and Back from a project page returns to it. An unknown area shows everything. A link straight
+# to a section (#ai) beats the filter: if the filter would hide that section, the filter is dropped.
+FILTER_SCRIPT = """  <script>
+(function () {
+  var row = document.querySelector(".filter"), status = row.querySelector(".filter-status");
+  var buttons = row.querySelectorAll("button"), cards = document.querySelectorAll(".card");
+  var groups = document.querySelectorAll(".card-group");
+  function show(area) {
+    var shown = 0;
+    cards.forEach(function (c) {
+      c.hidden = area !== "" && c.dataset.areas.split(" ").indexOf(area) < 0;
+      if (!c.hidden) shown++;
+    });
+    groups.forEach(function (g) { g.hidden = !g.querySelector(".card:not([hidden])"); });
+    buttons.forEach(function (b) {
+      var on = b.dataset.area === area;
+      b.setAttribute("aria-pressed", on);
+      if (on) status.textContent = area ? "Showing " + shown + " of " + cards.length + " projects: " + b.dataset.label
+        : "Showing all " + cards.length + " projects";
+    });
+  }
+  function remember(area, hash) {
+    var url = new URL(location.href);
+    if (area) url.searchParams.set("area", area); else url.searchParams.delete("area");
+    url.hash = hash;
+    history.replaceState(history.state, "", url);
+  }
+  // Show what the address asks for. Returns the section it links to if the filter had to be dropped for it.
+  function follow() {
+    var area = (new URLSearchParams(location.search).get("area") || "").toLowerCase();
+    var known = [].some.call(buttons, function (b) { return b.dataset.area === area; });
+    var target = document.getElementById(location.hash.slice(1)), group = target && target.closest(".card-group");
+    show(known ? area : "");
+    if (!group || !group.hidden) return null;
+    show("");
+    remember("", location.hash);
+    return target;
+  }
+  row.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    var area = b.getAttribute("aria-pressed") === "true" ? "" : b.dataset.area;
+    show(area);
+    remember(area, area ? "projects" : "");
+  });
+  window.addEventListener("popstate", function () {   // Back, or a new #anchor, without leaving the page
+    var target = follow();
+    if (target) target.scrollIntoView();   // it was hidden when the browser went looking for it
+  });
+  follow();
+  row.hidden = false;
+})();
+  </script>"""
+
+
+def filter_script(body_html: str) -> list[str]:
+    """The filter's script, only for a page with the filter."""
+    return [FILTER_SCRIPT] if 'class="filter"' in body_html else []
+
+
 def build_home(source: Path, projects: list[tuple[Path, dict]]) -> str:
     meta, body = read_page(source)
     links = Links(source, output_for(source))
@@ -744,17 +877,22 @@ def build_home(source: Path, projects: list[tuple[Path, dict]]) -> str:
         main += lede(meta.get("intro", ""), links, "      ")
         main += body_lines
     main.append("    </section>")
+    # The "projects" anchor is on the whole list, not its first heading: a #projects link then opens with the filter
+    # in view, and still works when the filter has hidden that heading.
+    main += ["", '    <div id="projects">'] + filter_html(projects)
     for key, (anchor, label) in SECTIONS.items():
         group = [(p, m) for p, m in projects if section_of(m)[0] == anchor]
         if not group:
             continue
-        main += ["", f'    <h2 class="section-title" id="{anchor}" data-count="{len(group):02d}">{label}</h2>']
+        ident = "" if anchor == "projects" else f' id="{anchor}"'
+        main += ["", '    <section class="card-group">',
+                 f'    <h2 class="section-title"{ident} data-count="{len(group):02d}">{label}</h2>']
         if meta.get(f"{anchor}_intro"):
             main.append(f'    <p class="section-intro">{inline(meta[f"{anchor}_intro"], links)}</p>')
         main += ['    <div class="cards">']
         main += cards(group, source)
-        main += ["", "    </div>"]
-    main += ["  </main>"]
+        main += ["", "    </div>", "    </section>"]
+    main += ["    </div>", "  </main>"]
     body_html = "\n".join(main)
     foot = meta.get("footer", "")
     foot_html = inline(foot, links) if foot else ""
@@ -763,8 +901,10 @@ def build_home(source: Path, projects: list[tuple[Path, dict]]) -> str:
     title = meta.get("title", NAME)
     page = head_and_header(title, meta.get("description", ""), "", "projects",
                            unfinished(body_html + foot_html), source,
-                           share_tags(title, meta.get("description", ""), source, meta))
+                           share_tags(title, meta.get("description", ""), source, meta)
+                           + [person_data(meta.get("description", ""), body_html)])
     page += main
+    page += filter_script(body_html)
     page += model_script(body_html)
     page += embed_script(body_html)
     page += footer(foot_html)
@@ -790,7 +930,8 @@ def cards(projects: list[tuple[Path, dict]], source: Path) -> list[str]:
         result = pm.get("result", "").strip()
         result_html = f'          <p class="result">{inline(result, pl)}</p>' if result else ""
         href = output_for(path).relative_to(SITE).as_posix()
-        main += ["", f"      <!-- {n} -->", '      <article class="card">', f"        {thumb_html}",
+        areas = " ".join(area_key(a) for a in areas_of(path, pm))
+        main += ["", f"      <!-- {n} -->", f'      <article class="card" data-areas="{areas}">', f"        {thumb_html}",
                  '        <div class="body">', f'          <ul class="tags">{tags}</ul>',
                  f'          <h3><a href="{href}">{inline(pm["title"], pl)}</a></h3>',
                  f"          {card_html}"] + ([result_html] if result_html else []) + ["        </div>", "      </article>"]
@@ -836,6 +977,13 @@ def build() -> list[Path]:
             pages[output_for(p)] = build_plain(p, p.stem)
     for p, _ in projects:
         pages[output_for(p)] = build_project(p, projects)
+    # for search engines: every page but the 404, and where to find that list
+    urls = [f"{SITE_URL}/" if p.name == "index.html" else f"{SITE_URL}/{p.relative_to(SITE).as_posix()}"
+            for p in pages if p.name != "404.html"]
+    pages[SITE / "sitemap.xml"] = ("\n".join(['<?xml version="1.0" encoding="UTF-8"?>', "<!-- Built from content/ by tools/build.py -->",
+                                              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+                                              *(f"  <url><loc>{u}</loc></url>" for u in urls), "</urlset>", ""]))
+    pages[SITE / "robots.txt"] = f"# Built from content/ by tools/build.py\nUser-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n"
     written = []
     for path, text in pages.items():
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -874,7 +1022,7 @@ def serve() -> None:
                 written = build()
                 names = ", ".join(p.relative_to(SITE).as_posix() for p in written) or "no change"
                 print(time.strftime("%H:%M:%S"), "rebuilt:", names, flush=True)
-            except Exception as e:  # keep serving while a file is half-edited
+            except (Exception, SystemExit) as e:  # keep serving while a file is half-edited
                 print(time.strftime("%H:%M:%S"), "could not build:", e, flush=True)
 
 

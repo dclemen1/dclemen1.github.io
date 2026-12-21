@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Built from content/ by tools/build.py -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://dclemen1.github.io/</loc></url>
+  <url><loc>https://dclemen1.github.io/about.html</loc></url>
+  <url><loc>https://dclemen1.github.io/projects/winch-drivetrain.html</loc></url>
+  <url><loc>https://dclemen1.github.io/projects/mpc-dc-motor.html</loc></url>
+  <url><loc>https://dclemen1.github.io/projects/hand-force-manipulandum.html</loc></url>
+  <url><loc>https://dclemen1.github.io/projects/fuel-transporter.html</loc></url>
+  <url><loc>https://dclemen1.github.io/projects/ball-launcher.html</loc></url>
+  <url><loc>https://dclemen1.github.io/projects/passport-mini-editor.html</loc></url>
+  <url><loc>https://dclemen1.github.io/projects/root-locus.html</loc></url>
+</urlset>

@@ -14,6 +14,7 @@
   <meta property="og:url" content="https://dclemen1.github.io/">
   <meta property="og:image" content="https://dclemen1.github.io/assets/img/share-manipulandum.jpg">
   <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Derek Clement", "url": "https://dclemen1.github.io/", "description": "Mechanical engineering graduate student finishing an MScE at the University of New Brunswick: mechanical design, test benches, system identification and control.", "image": "https://dclemen1.github.io/assets/img/headshot.jpg", "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of New Brunswick"}, "sameAs": ["https://github.com/dclemen1", "https://www.linkedin.com/in/derekclement154"]}</script>
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/img/icon-192.png">
@@ -45,7 +46,7 @@
         <a href="assets/resume.pdf"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 7a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1h-5zM5 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5zM9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.5L9.5 0zm0 1v2A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5z"/></svg>Resume (PDF)</a>
       </p>
       </div>
-      <figure class="hero-model"><img class="hero-poster" src="assets/models/hfm-poster.webp" alt="" width="1200" height="900"><model-viewer src="assets/models/hfm.glb" camera-orbit="35deg 68deg auto" field-of-view="22deg" min-camera-orbit="auto 52deg auto" max-camera-orbit="auto 82deg 400%" auto-rotate auto-rotate-delay="2500" rotation-per-second="12deg" camera-controls disable-zoom orbit-sensitivity="0.7" interpolation-decay="140" touch-action="pan-y" interaction-prompt="none" shadow-intensity="0.6" alt="The hand force manipulandum. Drag to turn it, right-drag to move it." animation-name="explode" data-explode="{&quot;t&quot;:[0.0595,0.119,-0.022],&quot;r&quot;:2.184,&quot;p&quot;:[0.0595,0.087,-0.022]}" camera-target="0.0595m 0.087m -0.022m"><button type="button" class="hero-explode" hidden>Explode</button></model-viewer><div class="cap">The hand force manipulandum. Drag to turn it, right-drag to move it.</div></figure>
+      <figure class="hero-model"><img class="hero-poster" src="assets/models/hfm-hero.webp" alt="" width="1200" height="900"><model-viewer src="assets/models/hfm.glb" camera-orbit="35deg 68deg auto" field-of-view="22deg" min-camera-orbit="auto 52deg auto" max-camera-orbit="auto 82deg 400%" auto-rotate auto-rotate-delay="2500" rotation-per-second="12deg" camera-controls disable-zoom orbit-sensitivity="0.7" interpolation-decay="140" touch-action="pan-y" interaction-prompt="none" shadow-intensity="0.6" alt="The hand force manipulandum. Drag to turn it, right-drag to move it." animation-name="explode" data-explode="{&quot;t&quot;:[0.0595,0.119,-0.022],&quot;r&quot;:2.184,&quot;p&quot;:[0.0595,0.087,-0.022]}" camera-target="0.0595m 0.087m -0.022m"><button type="button" class="hero-explode" hidden>Explode</button></model-viewer><div class="cap">The hand force manipulandum. Drag to turn it, right-drag to move it.</div></figure>
       <dl class="titleblock">
         <div><dt>Discipline</dt><dd>Mechanical, Mechatronics</dd></div>
         <div><dt>Focus</dt><dd>Design, Testing, Control</dd></div>
@@ -54,44 +55,57 @@
       </dl>
     </section>
 
-    <h2 class="section-title" id="projects" data-count="05">Projects</h2>
+    <div id="projects">
+      <div class="filter" role="group" aria-labelledby="filter-label" hidden>
+        <span class="filter-label" id="filter-label">Filter by area</span>
+        <button type="button" data-area="" data-label="All" aria-pressed="true">All <span>7</span></button>
+        <button type="button" data-area="mechanical" data-label="Mechanical" aria-pressed="false">Mechanical <span>3</span></button>
+        <button type="button" data-area="mechatronics" data-label="Mechatronics" aria-pressed="false">Mechatronics <span>3</span></button>
+        <button type="button" data-area="controls" data-label="Controls" aria-pressed="false">Controls <span>3</span></button>
+        <button type="button" data-area="testing" data-label="Testing" aria-pressed="false">Testing <span>3</span></button>
+        <button type="button" data-area="software" data-label="Software" aria-pressed="false">Software <span>2</span></button>
+        <p class="filter-status" role="status" aria-live="polite">Showing all 7 projects</p>
+      </div>
+
+    <section class="card-group">
+    <h2 class="section-title" data-count="05">Projects</h2>
     <div class="cards">
 
       <!-- 1 -->
-      <article class="card">
+      <article class="card" data-areas="mechatronics controls testing">
         <div class="thumb"><img src="assets/img/winch/bench.jpg" alt=""></div>
         <div class="body">
           <ul class="tags"><li>System identification</li><li>Test &amp; validation</li><li>Python</li></ul>
           <h3><a href="projects/winch-drivetrain.html">Winch test bench: drivetrain characterization</a></h3>
           <p>A test bench for my thesis winch, and the measurements behind its model: motor constants, friction, breakaway, backlash and dynamics, each with its uncertainty, checked against runs the fit never saw.</p>
-          <p class="result">Model matches unseen runs within 1-2 % in speed</p>
+          <p class="result">Model matches unseen runs within 1-&#8288;2&nbsp;% in speed</p>
         </div>
       </article>
 
       <!-- 2 -->
-      <article class="card">
+      <article class="card" data-areas="mechatronics controls">
         <div class="thumb"><img src="assets/img/mpc/hardware-step.png" alt=""></div>
         <div class="body">
           <ul class="tags"><li>System identification</li><li>MPC</li><li>MATLAB</li></ul>
           <h3><a href="projects/mpc-dc-motor.html">Model predictive control of a DC motor</a></h3>
           <p>Identified a small DC motor from pseudo-random tests, then ran a model predictive controller on it in real time, with MATLAB in the loop and an Arduino as the I/O.</p>
-          <p class="result">90 % of a 200 RPM step in 0.21 s, no steady-state error</p>
+          <p class="result">90&nbsp;% of a 200&nbsp;RPM step in 0.21&nbsp;s, no steady-state error</p>
         </div>
       </article>
 
       <!-- 3 -->
-      <article class="card">
+      <article class="card" data-areas="mechanical testing">
         <div class="thumb"><img src="assets/img/hfm/assembly.jpg" alt=""></div>
         <div class="body">
           <ul class="tags"><li>Mechanical design</li><li>Hydraulics</li><li>Sensors</li><li>Testing</li></ul>
           <h3><a href="projects/hand-force-manipulandum.html">Hand force manipulandum</a></h3>
           <p>A hand-held device for UNB's Institute of Biomedical Engineering that measures each finger's force and position against a tunable hydraulic resistance, and streams the data over Bluetooth to a PC. Senior design capstone; I led the mechanism.</p>
-          <p class="result">Position repeatable to 0.26 % (spec ±5 %); delivered to the client</p>
+          <p class="result">Position repeatable to 0.26&nbsp;% (spec ±5&nbsp;%); delivered to the client</p>
         </div>
       </article>
 
       <!-- 4 -->
-      <article class="card">
+      <article class="card" data-areas="mechanical mechatronics">
         <div class="thumb"><img src="assets/img/fuel-transporter/lab-side.jpg" alt=""></div>
         <div class="body">
           <ul class="tags"><li>Mechatronics</li><li>Embedded C</li><li>Competition</li></ul>
@@ -102,7 +116,7 @@
       </article>
 
       <!-- 5 -->
-      <article class="card">
+      <article class="card" data-areas="mechanical">
         <div class="thumb"><img src="assets/img/ball-launcher/isometric.jpg" alt=""></div>
         <div class="body">
           <ul class="tags"><li>CAD</li><li>Engineering drawings</li><li>Machine design</li></ul>
@@ -113,13 +127,15 @@
       </article>
 
     </div>
+    </section>
 
+    <section class="card-group">
     <h2 class="section-title" id="ai" data-count="02">Built with AI</h2>
     <p class="section-intro">Software I conceived, designed and tested, with the code written by Claude, Anthropic's AI model. Each page says exactly which parts were mine.</p>
     <div class="cards">
 
       <!-- 1 -->
-      <article class="card">
+      <article class="card" data-areas="testing software">
         <div class="thumb"><img src="assets/img/passport/editor.png" alt=""></div>
         <div class="body">
           <ul class="tags"><li>USB protocol analysis</li><li>Test design</li><li>JavaScript</li></ul>
@@ -130,7 +146,7 @@
       </article>
 
       <!-- 2 -->
-      <article class="card">
+      <article class="card" data-areas="controls software">
         <div class="thumb"><img src="assets/img/root-locus/game.png" alt=""></div>
         <div class="body">
           <ul class="tags"><li>Control design</li><li>Simulation</li><li>JavaScript</li></ul>
@@ -141,12 +157,66 @@
       </article>
 
     </div>
+    </section>
+    </div>
   </main>
+  <script>
+(function () {
+  var row = document.querySelector(".filter"), status = row.querySelector(".filter-status");
+  var buttons = row.querySelectorAll("button"), cards = document.querySelectorAll(".card");
+  var groups = document.querySelectorAll(".card-group");
+  function show(area) {
+    var shown = 0;
+    cards.forEach(function (c) {
+      c.hidden = area !== "" && c.dataset.areas.split(" ").indexOf(area) < 0;
+      if (!c.hidden) shown++;
+    });
+    groups.forEach(function (g) { g.hidden = !g.querySelector(".card:not([hidden])"); });
+    buttons.forEach(function (b) {
+      var on = b.dataset.area === area;
+      b.setAttribute("aria-pressed", on);
+      if (on) status.textContent = area ? "Showing " + shown + " of " + cards.length + " projects: " + b.dataset.label
+        : "Showing all " + cards.length + " projects";
+    });
+  }
+  function remember(area, hash) {
+    var url = new URL(location.href);
+    if (area) url.searchParams.set("area", area); else url.searchParams.delete("area");
+    url.hash = hash;
+    history.replaceState(history.state, "", url);
+  }
+  // Show what the address asks for. Returns the section it links to if the filter had to be dropped for it.
+  function follow() {
+    var area = (new URLSearchParams(location.search).get("area") || "").toLowerCase();
+    var known = [].some.call(buttons, function (b) { return b.dataset.area === area; });
+    var target = document.getElementById(location.hash.slice(1)), group = target && target.closest(".card-group");
+    show(known ? area : "");
+    if (!group || !group.hidden) return null;
+    show("");
+    remember("", location.hash);
+    return target;
+  }
+  row.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    var area = b.getAttribute("aria-pressed") === "true" ? "" : b.dataset.area;
+    show(area);
+    remember(area, area ? "projects" : "");
+  });
+  window.addEventListener("popstate", function () {   // Back, or a new #anchor, without leaving the page
+    var target = follow();
+    if (target) target.scrollIntoView();   // it was hidden when the browser went looking for it
+  });
+  follow();
+  row.hidden = false;
+})();
+  </script>
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js" integrity="sha384-sr9b4Ux0WhAUGclJ0ym0FSY2zSOMmNSn0bP/SA0e6bNCrpn/5W3QL8mm+LdlQMKw" crossorigin="anonymous"></script>
   <script>
 (function () {
   var mv = document.querySelector(".hero-model model-viewer");
   if (!mv) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) mv.removeAttribute("auto-rotate");
   var cap = mv.parentNode.querySelector(".cap");   // on a touch screen a move is two fingers, not a right-drag
   if (cap && matchMedia("(hover: none)").matches) cap.innerHTML = cap.innerHTML.replace("right-drag", "two fingers");
   var btn = mv.querySelector(".hero-explode"), fr = JSON.parse(mv.dataset.explode || '{"r":1}');

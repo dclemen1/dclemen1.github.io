@@ -6,6 +6,7 @@ intro: A remote-controlled robot that vacuums up its own cargo.
 card: A remote-controlled robot that vacuums fuel cells (small balls) off the floor, drops them into a container it holds in a servo claw, and lifts the full container onto its base. Built with one teammate for a mechatronics competition; placed 2nd of 8.
 result: 2nd of 8 teams
 tags: Mechatronics, Embedded C, Competition
+areas: Mechanical, Mechatronics
 picture: ../../assets/img/fuel-transporter/lab-side.jpg
 ---
 
@@ -51,7 +52,7 @@ The transporter filled 3 to 4 containers a round and scored about 45 to 60 point
 
 ## My role
 
-I designed the vacuum intake and the 3D-printed chassis, built the servo arm, worked out the logic that maps the transmitter's knobs to the arm servos, and wrote the final report. Sudhish Poojary built the servo claw and worked with me on the rest of the build. We wrote the firmware together and ran and repaired the transporter through the competition.
+I designed the vacuum intake and the 3D-printed chassis, built the servo arm, worked out the logic that maps the transmitter's knobs to the arm servos, and wrote the final report. Sudhish Poojary built the servo claw and worked with me on the rest of the build. We wrote the firmware together, using the peripheral drivers from our instructor Dr. Yves Losier's course library, and ran and repaired the transporter through the competition.
 
 ## Status
 

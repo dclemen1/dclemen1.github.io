@@ -17,8 +17,8 @@ Over the past year I've also learned how to use AI well in engineering work. I w
 - **Makerspace facilitator**, University of New Brunswick (September 2025 - present). I help students turn designs into prototypes: advice on CAD and fabrication, and supervision on the 3D printers, electronics benches and a 100 W CO2 laser cutter.
 - **Engineering student co-op**, New Brunswick Department of Transportation and Infrastructure (May - August 2024). Collected and analyzed traffic data from tube counters, induction loops and cameras, and maintained and troubleshot the traffic counters.
 - **Prototype engineering student co-op**, Thermtest (Forsta Varme Technologies) (May - August 2023). Built and tested thermal-measurement prototypes, designed a micron-precision prototype for setting adhesive samples, and wrote Python scripts that streamlined the calibration of heat flux sensors.
-- **Simulator assembly technician co-op**, Bluedrop Training and Simulation (May - August 2022). Designed and documented over 20 components and subassemblies for mixed-reality training simulators, with a fabrication package and bill of materials, and assembled rear-hoist and gunnery training equipment.
 - **Mechanical lead and project manager**, CubeSat VIOLET (September 2022 - April 2023). Made the drawings for the machine shops, assembled and tuned the ground-station antennas, and recruited the volunteers who got the satellite finished and delivered to the Canadian Space Agency.
+- **Simulator assembly technician co-op**, Bluedrop Training and Simulation (May - August 2022). Designed and documented over 20 components and subassemblies for mixed-reality training simulators, with a fabrication package and bill of materials, and assembled rear-hoist and gunnery training equipment.
 
 ## Education
 
@@ -26,6 +26,11 @@ Over the past year I've also learned how to use AI well in engineering work. I w
 MScE: University of New Brunswick: thesis on adaptive multi-model control of a buoy-winch system (expected April 2027)
 BScE: Mechanical Engineering, University of New Brunswick (2025): Mechatronics option, Minor in Mathematics, Co-op Distinction
 :::
+
+## Awards
+
+- **1st place, Junior Design**, Atlantic Engineering Competition (2021 and 2022)
+- **2nd place, Junior Design**, Canadian Engineering Competition (2021)
 
 ## Publication
 

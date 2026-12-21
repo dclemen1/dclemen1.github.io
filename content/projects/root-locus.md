@@ -7,6 +7,7 @@ intro: A programming game where farming is feedback control.
 card: A farming game that introduces controls engineering. Players write Python-like scripts to keep six kinds of dynamic plant on their setpoints, working up from on-off switching to the Smith predictor.
 result: Playable in the browser
 tags: Control design, Simulation, JavaScript
+areas: Controls, Software
 picture: ../../assets/img/root-locus/game.png
 ---
 

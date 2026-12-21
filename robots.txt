@@ -1,0 +1,5 @@
+# Built from content/ by tools/build.py
+User-agent: *
+Allow: /
+
+Sitemap: https://dclemen1.github.io/sitemap.xml

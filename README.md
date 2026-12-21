@@ -1,58 +1,33 @@
-# Portfolio site
+# Derek Clement - Engineering portfolio
 
-Derek Clement's engineering portfolio: plain HTML and one stylesheet, no external fonts or trackers. The only outside script is Google's model-viewer, loaded only on pages with a 3D model. The text is written in Markdown in `content/` and turned into the HTML pages by `tools/build.py` (plain Python, nothing to install).
+The source of my portfolio site, live at **https://dclemen1.github.io**.
 
-**To edit:** change the files in `content/` only, never the `.html` files. Run `python tools/build.py --serve`, open http://localhost:8790, and refresh after each save. The full guide is [content/HOW-TO-EDIT.md](content/HOW-TO-EDIT.md).
+I'm a mechanical engineering graduate student finishing an MScE at the University of New Brunswick. I work on the design, testing and control of mechatronic systems.
 
-**Status: published** at https://dclemen1.github.io (2026-12-19), from the GitHub repo `dclemen1/dclemen1.github.io`.
+## Projects
 
-## Layout
-
-| Path | What it is |
+| Project | What it is |
 |---|---|
-| `content/home.md` | Home: intro, links, notes (the project cards come from each project file's header) |
-| `content/about.md` | Bio, education, the CAOS 2026 paper, resume link, contact |
-| `content/projects/*.md` | One file per project; `order:` sets the order: winch drivetrain, Hand Force Manipulandum, Harvest fuel transporter, Passport Mini Editor, Root Locus, MPC of a DC motor, ball launcher |
-| `index.html`, `about.html`, `projects/*.html` | Built from `content/`; don't edit, they get overwritten. They stay in the repo because GitHub Pages serves them |
-| `tools/build.py` | Builds the pages; `--serve` previews and rebuilds on save |
-| `assets/site.css` | All styling, light and dark |
-| `assets/img/<project>/` | Photos, renders, plots and clips (to add) |
-| `assets/resume.pdf` | The resume (to add) |
-| `tools/check_ready.py` | Lists everything still unfinished |
+| [Winch test bench](https://dclemen1.github.io/projects/winch-drivetrain.html) | A test bench for my thesis winch, and the measurements behind its model. The model matches unseen runs within 1-2 % in speed |
+| [Model predictive control of a DC motor](https://dclemen1.github.io/projects/mpc-dc-motor.html) | A small DC motor identified from pseudo-random tests, then run by a model predictive controller in real time |
+| [Hand force manipulandum](https://dclemen1.github.io/projects/hand-force-manipulandum.html) | A hand-held device that measures each finger's force and position, for UNB's Institute of Biomedical Engineering. Senior design capstone; I led the mechanism |
+| [Harvest fuel transporter](https://dclemen1.github.io/projects/fuel-transporter.html) | A remote-controlled robot that vacuums up small balls and lifts a full container of them onto its base. Built with one teammate; placed 2nd of 8 |
+| [Automatic ball launcher](https://dclemen1.github.io/projects/ball-launcher.html) | A tennis-ball launcher for a dog, designed and drawn in Inventor but never built. I made the 23-sheet drawing package |
+| [Passport Mini Editor](https://dclemen1.github.io/projects/passport-mini-editor.html) | A replacement for Fender's discontinued FUSE amp editor. Code by Claude |
+| [Root Locus](https://dclemen1.github.io/projects/root-locus.html) | A farming game that introduces controls engineering, playable in the browser. Code by Claude |
 
-## Markers for unfinished work
+## How it's built
 
-Every page shows what still needs doing. All of these must be gone before the site is published:
+The site is plain HTML and one stylesheet, with no external fonts or trackers. The text is Markdown in [`content/`](content), and [`tools/build.py`](tools/build.py) turns it into pages using only Python's standard library. The one outside script is Google's model-viewer, loaded only on pages with a 3D model.
 
-- **Yellow dashed box** (`::: draft` in the Markdown, or `DRAFT:` in a file's header): Claude's wording from the vault drafts (`04-AI/portfolio/` in Work-Vault). Rewrite it in my own words, then delete the `::: draft` and `:::` lines (or the `DRAFT:` prefix).
-- **Grey dashed box** (`[write: …]`): empty; I write it from scratch.
-- **Grey note** (`::: note`): notes and checklists for me; delete when done.
-- **Dashed media box** (`[media: …]`): replace with a picture line, `![caption](path)`.
-- **Yellow banner and the `noindex` tag**: added automatically to any page that still has one of the above, and gone once the page is clean.
+To see it on your own computer, run this and open http://localhost:8790:
 
-Run `python tools/check_ready.py` to list what is left on each page, including empty page descriptions and broken local links.
+```
+python tools/build.py --serve
+```
 
-## Ground rules
+[content/HOW-TO-EDIT.md](content/HOW-TO-EDIT.md) covers editing and publishing.
 
-- The site's text is written by Claude at my request (decided 2026-12-15), and the footer on the home page says so. Every fact on it must be one I can stand behind in an interview: the grey notes list what still needs checking.
-- The Harvest fuel transporter was my own work done without AI. Its page text is Claude's; my fuel transporter repo stays free of AI-written content.
-- The Passport Mini Editor and Root Locus pages say plainly that Claude wrote their code.
-- Teammates appear in photos or by name only with their OK.
+## Use of AI
 
-## Adding media
-
-Images: export at about 1600 px on the long side, JPEG quality ~80, so pages stay fast. Video: MP4 (H.264), short, with `muted playsinline controls`, and a poster frame. Keep large originals (the 600 MB match videos) out of the repo; cut a short clip instead.
-
-## Publishing
-
-**Host: GitHub Pages at `https://dclemen1.github.io`**, from the repo `dclemen1/dclemen1.github.io`, branch `main`, folder `/`. The address is also `SITE_URL` in `tools/build.py`, for link previews; `404.html` (from `content/404.md`) is the page GitHub shows for a missing address. `.nojekyll` tells GitHub to serve the files as they are.
-
-To publish a change:
-
-1. Edit `content/`, then `python tools/build.py` and `python tools/check_ready.py` ("All pages ready").
-2. Commit here as usual.
-3. `python tools/publish.py`. It sends GitHub a snapshot of the committed files as one new commit, so the local history (drafts, notes to self) stays on this PC. The live site updates a minute or two later.
-
-`publish.py` first checks that GitHub has nothing this copy lacks: work published from another copy of the site (another PC or folder) would otherwise be undone. If it has, it lists that work and stops. `python tools/publish.py --pull` brings it in as one new commit, with the pages rebuilt; check the site, then publish again. If a source file was changed in the same place in both copies, it names the file for you to merge by hand. `--force` publishes over GitHub's work anyway.
-
-`NOTES-TO-SELF.md` is git-ignored and never published.
+Claude, Anthropic's AI model, built this site and wrote its text at my request. Every fact on it must be one I can stand behind in an interview. Claude also wrote the code for the Passport Mini Editor and Root Locus, and their pages say which parts were mine. The Harvest fuel transporter was done without AI.

@@ -1,9 +1,10 @@
 /* Portfolio site: one stylesheet for every page. No external fonts, scripts or trackers.
    The look is an engineering drawing sheet: a faint drafting grid, a header laid out like a title block,
    condensed DIN-style headings (Bahnschrift on Windows, DIN Alternate on Apple), capital monospaced lettering
-   only where a drawing has it (title blocks, sheet, section and figure numbers), and numbered sections and figures. Light or dark follows the visitor's setting. */
+   only where a drawing has it (title blocks, sheet and figure numbers), and numbered sections and figures. Light or dark follows the visitor's setting. */
 
 :root {
+  color-scheme: light dark;   /* scrollbars and video controls follow the theme too */
   --ink: #15201a;
   --muted: #56615a;
   --bg: #f2f3ee;
@@ -89,7 +90,7 @@ code { font-family: var(--mono); font-size: 0.92em; }
 
 /* The small monospaced labels that carry the drawing's structure. */
 .site-nav a, .site-header .inner::after, .kicker, .facts dt,
-.pager, .site-footer, .project h2::before,
+.pager, .site-footer,
 figcaption::before, .project::before {
   font-family: var(--mono);
   text-transform: uppercase;
@@ -194,7 +195,7 @@ main { width: min(var(--wide), 100% - 2.5rem); margin: 0 auto; counter-reset: pa
 .hero-split .hero-text .lede, .hero-split .hero-text .links { max-width: none; }
 .hero-split .titleblock { grid-column: 1 / -1; }
 .hero-model { margin: 0; border: 1px solid var(--line); background: radial-gradient(circle at 50% 45%, var(--accent-soft), transparent 70%); position: relative; }
-.hero-model model-viewer { position: relative; z-index: 1; width: 100%; height: 400px; --poster-color: transparent; opacity: 0; transition: opacity 0.6s; }
+.hero-model model-viewer { display: block; position: relative; z-index: 1; width: 100%; height: 400px; --poster-color: transparent; opacity: 0; transition: opacity 0.6s; }
 .hero-poster { position: absolute; inset: 0 0 auto; width: 100%; height: 400px; object-fit: contain; transition: opacity 0.6s; }
 .hero-model:has(model-viewer.ready) .hero-poster { opacity: 0; }
 .hero-model model-viewer.ready { opacity: 1; }
@@ -211,15 +212,41 @@ main { width: min(var(--wide), 100% - 2.5rem); margin: 0 auto; counter-reset: pa
   margin: 3.5rem 0 1.5rem;
   font-size: 1.5rem; font-stretch: 90%;
 }
-.hero + .section-title { margin-top: 2.5rem; }
+.card-group:first-child .section-title, .filter[hidden] + .card-group .section-title { margin-top: 2.5rem; }
 .section-title::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 /* One-line explanation under a section heading on the home page. */
 .section-intro { margin: -0.6rem 0 1.5rem; color: var(--muted); max-width: 46rem; }
 
+/* The filter and the cards. At least a window tall, so a short list can't pull the page up and move the buttons from under the pointer. */
+#projects { scroll-margin-top: 1rem; min-height: 100vh; }
+/* The filter above the cards: one button per area, the pressed one filled in like the current page in the header.
+   tools/build.py writes it hidden and its script shows it. */
+.filter { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 2.5rem 0 0; }
+.filter-label { margin-right: 0.35rem; font-family: var(--display); font-size: 1.02rem; }
+.filter button {
+  padding: 0.4rem 0.7rem;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--ink); border-radius: 0;
+  font: 500 0.86rem/1.6 var(--font); cursor: pointer;
+}
+.filter button span { margin-left: 0.2rem; font-family: var(--mono); font-size: 0.74rem; color: var(--muted); }
+.filter button:hover { background: var(--accent-soft); }
+.filter button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.filter button[aria-pressed="true"] span { color: inherit; }
+.filter button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.filter-status { margin: 0 0 0 auto; font-size: 0.86rem; color: var(--muted); }
+/* On its own line once it no longer fits beside the buttons, so its length can't move them or the cards. */
+@media (max-width: 1100px) { .filter-status { flex-basis: 100%; } }
+@media (max-width: 760px) { .filter-label { flex-basis: 100%; margin: 0; } }
+@media print { .filter { display: none; } }
+/* The first group in view sits close under the filter. */
+.filter + .card-group .section-title, .filter + .card-group[hidden] + .card-group .section-title { margin-top: 1.75rem; }
+/* What the filter hides: these set their own display, which would override the hidden attribute. */
+.filter[hidden], .card[hidden] { display: none; }
+
 /* Project cards: figures on the sheet, numbered in order down the page. */
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr));
   gap: 1.75rem 1.5rem;
 }
 .card {
@@ -289,7 +316,7 @@ main { width: min(var(--wide), 100% - 2.5rem); margin: 0 auto; counter-reset: pa
 .facts dt { border-right: 1px solid var(--line); font-size: 0.66rem; color: var(--muted); padding-top: 0.72rem; }
 .facts dt:last-of-type, .facts dd:last-of-type { border-bottom: 0; }
 
-/* Numbered sections: 1.0, 2.0 ... */
+/* Numbered sections: 1.0, 2.0 ... The number takes the heading's own size and face; only the colour differs. */
 .project h2 {
   display: flex; align-items: baseline; gap: 0.8rem;
   font-size: 1.55rem; font-stretch: 90%;
@@ -297,10 +324,10 @@ main { width: min(var(--wide), 100% - 2.5rem); margin: 0 auto; counter-reset: pa
   border-bottom: 1px solid var(--line);
   counter-increment: sec;
 }
-.project h2::before { content: counter(sec) ".0"; font-size: 0.8rem; color: var(--accent); font-weight: 600; }
+.project h2::before { content: counter(sec) ".0"; font-variant-numeric: tabular-nums; color: var(--accent); }
 .project h3 { font-size: 1.2rem; }
 .project ul { padding-left: 1.2rem; list-style: square; }
-.project li { margin: 0.3rem 0; }
+.project li { margin: 0.3rem 0; overflow-wrap: anywhere; }   /* a long DOI must not widen a phone screen */
 .project li::marker { color: var(--accent); }
 
 /* Numbered figures: Fig. 1, Fig. 2 ... */
