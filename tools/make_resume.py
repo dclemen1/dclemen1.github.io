@@ -2,7 +2,8 @@
 Build a general (untailored) resume from Job Blaster's approved sentences and claimed skills.
 Read-only on Job Blaster: renders with its own render() and locked resume.cls into a scratch folder."""
 import sqlite3, sys, os, shutil, subprocess, re
-JB = r"C:\Users\dclemen1\Workspace\Job-Blaster"
+# Job Blaster sits beside this repo (Workspace/Job-Blaster); JOB_BLASTER overrides that.
+JB = os.environ.get("JOB_BLASTER") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Job-Blaster")
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "build", "resume")
 sys.path.insert(0, JB)
 from careerlib import tailor  # noqa: E402
