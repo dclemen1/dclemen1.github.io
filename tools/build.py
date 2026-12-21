@@ -133,6 +133,10 @@ def figure_html(m: re.Match, links: Links) -> str:
 # (its parts moving apart) gets an Explode button over the viewer: nothing to write in the Markdown.
 MODEL = r"\[model:\s*([^|\]\s]+)\s*(?:\|\s*([^|\]]*?))?\s*(?:\|\s*view:\s*([^|\]]*?))?\s*\]"
 MODEL_VIEWER = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"
+# Subresource Integrity hash of that exact file: the browser refuses to run it if the CDN copy ever
+# changes. Changing the version above means recomputing this, e.g.
+#   curl -s <url> | openssl dgst -sha384 -binary | openssl base64 -A
+MODEL_VIEWER_SRI = "sha384-sr9b4Ux0WhAUGclJ0ym0FSY2zSOMmNSn0bP/SA0e6bNCrpn/5W3QL8mm+LdlQMKw"
 
 
 def pivot_attr(framing: dict | None) -> str:
@@ -341,7 +345,7 @@ def model_script(body_html: str) -> list[str]:
     for a page whose model has one."""
     if "<model-viewer" not in body_html:
         return []
-    out = [f'  <script type="module" src="{MODEL_VIEWER}"></script>']
+    out = [f'  <script type="module" src="{MODEL_VIEWER}" integrity="{MODEL_VIEWER_SRI}" crossorigin="anonymous"></script>']
     if 'class="model-explode"' in body_html:
         out.append(MODEL_EXPLODE_SCRIPT)
     if 'class="hero-model"' in body_html:
