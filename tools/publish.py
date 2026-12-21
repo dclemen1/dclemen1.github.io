@@ -3,7 +3,8 @@ Publish the committed site to GitHub Pages (github.com/dclemen1/dclemen1.github.
 
 GitHub gets one new commit per publish whose files are exactly this repo's current commit (HEAD), stacked on
 what GitHub already has. The local history, with its drafts and notes to self, never leaves this PC.
-Commit your changes first; uncommitted edits are not published.
+Commit your changes first; uncommitted edits are not published. It rebuilds the pages and runs check_ready.py
+first, and stops if a page is out of date with its Markdown or not ready.
 
 First it checks that GitHub has nothing this copy lacks. Work published from another copy of the site (another
 PC or folder) isn't in this one, and publishing over it would undo it, so then publish.py stops and lists it.
@@ -19,8 +20,20 @@ REMOTE, BRANCH = "origin", "main"
 SITE = Path(__file__).resolve().parent.parent
 
 
-def git(*args):
-    return subprocess.run(["git", *args], check=True, capture_output=True, text=True, encoding="utf-8", cwd=SITE).stdout.strip()
+def git(*args, may_fail=False):
+    """Run git and return its output. If it fails, stop with git's own message (or return None if may_fail)."""
+    r = subprocess.run(["git", *args], capture_output=True, text=True, encoding="utf-8", cwd=SITE)
+    if r.returncode:
+        if may_fail:
+            return None
+        sys.exit(f"git {args[0]} failed:\n{(r.stderr or r.stdout).strip()}")
+    return r.stdout.strip()
+
+
+def built_page(path):
+    """True if build.py makes this file (so a conflict in it is fixed by rebuilding), judged by HEAD's copy."""
+    first = git("show", f"HEAD:{path}", may_fail=True) or ""
+    return "Built from content/" in first[:300]
 
 
 flags = set(sys.argv[1:])
@@ -29,12 +42,18 @@ if flags - {"--pull", "--force"} or len(flags) > 1:
 if git("status", "--porcelain", "--untracked-files=no"):
     sys.exit("Uncommitted changes: commit them first (only committed files are published).")
 
+if "--pull" not in flags:
+    # The pages must match their Markdown and be finished: rebuild, and stop if that changed anything.
+    subprocess.run([sys.executable, str(SITE / "tools" / "build.py")], check=True, cwd=SITE)
+    if git("status", "--porcelain", "--untracked-files=no"):
+        sys.exit("The pages were out of date with their Markdown and have just been rebuilt.\n"
+                 "Check them, commit them, then publish again.")
+    if subprocess.run([sys.executable, str(SITE / "tools" / "check_ready.py")], cwd=SITE).returncode:
+        sys.exit("Not published: check_ready.py found unfinished pages (see above).")
+
 git("fetch", "-q", REMOTE)
 tree = git("rev-parse", "HEAD^{tree}")
-try:
-    parent = git("rev-parse", f"{REMOTE}/{BRANCH}")
-except subprocess.CalledProcessError:
-    parent = None
+parent = git("rev-parse", "--verify", "-q", f"{REMOTE}/{BRANCH}", may_fail=True)
 if parent and git("rev-parse", f"{parent}^{{tree}}") == tree:
     sys.exit("GitHub already has these files: nothing to publish.")
 
@@ -63,7 +82,7 @@ if parent and "--force" not in flags:
         if "--pull" not in flags:
             sys.exit("\nPublishing now would undo it. Bring it in first: python tools/publish.py --pull\n"
                      "(or publish over it anyway: python tools/publish.py --force)")
-        unbuilt = [c for c in conflicts if not c.endswith(".html")]
+        unbuilt = [c for c in conflicts if not built_page(c)]   # e.g. play/: not made by build.py
         if unbuilt:
             sys.exit("\nThese files were changed both here and there, in the same places; merge them by hand:\n  "
                      + "\n  ".join(unbuilt))

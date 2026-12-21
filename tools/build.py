@@ -116,6 +116,48 @@ BOX = {"draft": "draft", "note": "todo"}
 FIGURE = r"!\[([^\]]*)\]\(([^)\s]+)\)"
 
 
+def image_size(path: Path) -> tuple[int, int] | None:
+    """Width and height of a PNG, JPEG or WebP file, read from its header; None if it can't be read."""
+    try:
+        with open(path, "rb") as f:
+            head = f.read(32)
+            if head[:8] == b"\x89PNG\r\n\x1a\n":
+                return struct.unpack(">II", head[16:24])
+            if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+                kind = head[12:16]
+                if kind == b"VP8X":
+                    return (int.from_bytes(head[24:27], "little") + 1, int.from_bytes(head[27:30], "little") + 1)
+                if kind == b"VP8 ":
+                    w, h = struct.unpack("<HH", head[26:30])
+                    return (w & 0x3FFF, h & 0x3FFF)
+                if kind == b"VP8L":
+                    b = int.from_bytes(head[21:25], "little")
+                    return ((b & 0x3FFF) + 1, ((b >> 14) & 0x3FFF) + 1)
+                return None
+            if head[:2] == b"\xff\xd8":   # JPEG: walk the segments to the frame header (SOFn)
+                f.seek(2)
+                while True:
+                    marker = f.read(2)
+                    if len(marker) < 2 or marker[0] != 0xFF:
+                        return None
+                    if marker[1] in (0xD8, 0x01) or 0xD0 <= marker[1] <= 0xD7:
+                        continue
+                    (length,) = struct.unpack(">H", f.read(2))
+                    if 0xC0 <= marker[1] <= 0xCF and marker[1] not in (0xC4, 0xC8, 0xCC):
+                        h, w = struct.unpack(">xHH", f.read(5))
+                        return (w, h)
+                    f.seek(length - 2, 1)
+    except (OSError, struct.error):
+        return None
+    return None
+
+
+def size_attrs(path: Path) -> str:
+    """width and height attributes, so the page keeps the picture's space while it loads."""
+    size = image_size(path)
+    return f' width="{size[0]}" height="{size[1]}"' if size else ""
+
+
 def figure_html(m: re.Match, links: Links) -> str:
     """One picture or video line as a <figure>, its alt text doubling as the caption."""
     src = links.fix(m.group(2))
@@ -123,7 +165,8 @@ def figure_html(m: re.Match, links: Links) -> str:
     cap = f"<figcaption>{alt}</figcaption>" if alt else ""
     if src.lower().endswith((".mp4", ".webm")):
         return f'<figure><video src="{src}" controls muted loop playsinline preload="metadata"></video>{cap}</figure>'
-    return f'<figure><img src="{src}" alt="{alt}" loading="lazy">{cap}</figure>'
+    dims = size_attrs((links.source_dir / m.group(2)).resolve())
+    return f'<figure><img src="{src}" alt="{alt}"{dims} loading="lazy">{cap}</figure>'
 
 
 # 3D model viewer: a line "[model: path/to/part.glb | Caption]", or "[model: … | Caption | view: -135deg 70deg]"
@@ -331,7 +374,15 @@ def hero_model_html(value: str, links: Links) -> str:
         explode = f' animation-name="explode" data-explode="{data}"{pivot_attr(framing)}'
         button = '<button type="button" class="hero-explode" hidden>Explode</button>'
     alt = html.escape(strip_tags(caption) or "3D model")
-    return ('<figure class="hero-model">'
+    # the model's poster picture fills the box while the model loads, then fades out as the model fades in
+    poster = ""
+    for ext in (".webp", ".jpg", ".png"):
+        p = model_file.with_name(model_file.stem + "-poster" + ext)
+        if p.exists():
+            rel = os.path.relpath(p, links.source_dir).replace("\\", "/")
+            poster = f'<img class="hero-poster" src="{links.fix(rel)}" alt=""{size_attrs(p)}>'
+            break
+    return (f'<figure class="hero-model">{poster}'
             f'<model-viewer src="{links.fix(path)}" camera-orbit="35deg 68deg auto" field-of-view="22deg"'
             ' min-camera-orbit="auto 52deg auto" max-camera-orbit="auto 82deg 400%" auto-rotate'
             ' auto-rotate-delay="2500" rotation-per-second="12deg" camera-controls disable-zoom'
