@@ -23,7 +23,7 @@ Code by: Claude (Anthropic's AI model), from my design and specifications
 
 ## The idea
 
-The player writes Python-like scripts that drive a bot, Lumen, around a plot of plants. Each one is a plant in the control-theory sense: a small dynamic system that only grows while the script holds its output near a setpoint. I wanted a game that teaches control the way it is learned in practice: you reach for a new technique only after the old one has visibly failed.
+The player writes Python-like scripts that drive a bot, Lumen, around a plot of plants. Each one is a plant in the control-theory sense: a small dynamic system that only grows while the script holds its output near a setpoint. The script does that by setting the heater in the plant's box. I wanted a game that teaches control the way it is learned in practice: you reach for a new technique only after the old one has visibly failed.
 
 ## How it teaches
 
@@ -51,7 +51,7 @@ The species were modelled in Python before any game code existed. The first simu
 
 - An interpreter for a subset of Python, written in JavaScript, that charges game time for every operation.
 - A deterministic simulation engine, so every run reproduces and the tests can pin exact numbers.
-- 325 automated tests, run in headless Chrome.
+- 337 automated tests, run in headless Chrome.
 
 ## My role
 

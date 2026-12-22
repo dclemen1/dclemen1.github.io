@@ -361,7 +361,7 @@ function runShot(shot, titleView, walk) {
     document.querySelector('#editor .CodeMirror').CodeMirror.replaceRange('# a change\n', { line: 0, ch: 0 });
   } else if (shot === 'walk1' || shot === 'walk-scope' || shot === 'lesson1') {
     titleView.hide();
-    walk.start(shot === 'walk-scope' ? 3 : 0);
+    walk.start(shot === 'walk-scope' ? 1 : 0);
     if (shot === 'lesson1') walk.finish();
   }
 }

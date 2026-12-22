@@ -49,7 +49,7 @@
       <figure><video src="../assets/img/root-locus/clip.mp4" controls muted loop playsinline preload="none" poster="../assets/img/root-locus/clip-poster.webp" width="1280" height="823"></video><figcaption>45 seconds of play at twice speed: a PID script grows a Springbean, and the scope shows its height overshoot once and settle on the setpoint</figcaption></figure>
       <figure class="embed"><div class="embed-frame" data-title="Try it here: change a gain and press Run, or set kd to 0 and watch the plant overshoot and wilt."><img src="../assets/img/root-locus/preview-poster.webp" alt="" loading="lazy"><a class="embed-start" href="../play/root-locus/preview.html">Try it</a><p class="embed-narrow">Open this page on a computer to try it here.</p></div><figcaption>Try it here: change a gain and press Run, or set kd to 0 and watch the plant overshoot and wilt. It runs in Chrome or Edge on a computer, and nothing is saved</figcaption></figure>
       <h2>The idea</h2>
-      <p>The player writes Python-like scripts that drive a bot, Lumen, around a plot of plants. Each one is a plant in the control-theory sense: a small dynamic system that only grows while the script holds its output near a setpoint. I wanted a game that teaches control the way it is learned in practice: you reach for a new technique only after the old one has visibly failed.</p>
+      <p>The player writes Python-like scripts that drive a bot, Lumen, around a plot of plants. Each one is a plant in the control-theory sense: a small dynamic system that only grows while the script holds its output near a setpoint. The script does that by setting the heater in the plant's box. I wanted a game that teaches control the way it is learned in practice: you reach for a new technique only after the old one has visibly failed.</p>
       <h2>How it teaches</h2>
       <ul>
         <li><strong>Six species, six control problems</strong>, each shown in the scope pictures below.</li>
@@ -66,7 +66,7 @@
       <ul>
         <li>An interpreter for a subset of Python, written in JavaScript, that charges game time for every operation.</li>
         <li>A deterministic simulation engine, so every run reproduces and the tests can pin exact numbers.</li>
-        <li>325 automated tests, run in headless Chrome.</li>
+        <li>337 automated tests, run in headless Chrome.</li>
       </ul>
       <h2>My role</h2>
       <p>I came up with the game and its central idea: control theory as the core mechanic of a programming game. I made most of the design decisions about how it plays and feels, including the learning path, heat as the input that drives every plant, and the bot's name, look and motion. I playtested it throughout. The code, lessons, Field Guide, art and sound were written by Claude, Anthropic's AI model, from written specifications, and each piece was reviewed and tested before it was merged.</p>

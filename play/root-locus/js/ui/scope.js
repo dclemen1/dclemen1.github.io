@@ -216,7 +216,7 @@ export function mount(el, game) {
       text(k === 0 ? 'now' : `-${k * ts}s`, X(tNow - k * ts), B + 13, pal.muted, 'center');
     }
     text(sp ? sp.outputName : 'y', L, T - 8, pal.ok, 'left', MONO);
-    text('heat (drive u)', R, T - 8, pal.drive, 'right', MONO);
+    text('heater (drive u)', R, T - 8, pal.drive, 'right', MONO);
 
     if (!plant) {
       text(`no plant on ${where.split(' ').slice(0, 3).join(' ')}`, L + pw / 2, T + ph / 2, pal.muted, 'center', '13px system-ui, sans-serif');
@@ -301,7 +301,7 @@ export function mount(el, game) {
       g.restore();
 
       // legend naming each line: the output (by the species' own word), the setpoint with its band, the drive
-      const legend = [[pal.ok, sp.outputName, false], [pal.setpoint, `setpoint ${plant.r.toFixed(1)} ±${sp.band}`, true], [pal.drive, 'heat (drive u)', false]];
+      const legend = [[pal.ok, sp.outputName, false], [pal.setpoint, `setpoint ${plant.r.toFixed(1)} ±${sp.band}`, true], [pal.drive, 'heater (drive u)', false]];
       g.font = MONO;
       const legendW = legend.reduce((w, [, label]) => w + 21 + g.measureText(label).width + 16, 0);
       g.fillStyle = 'rgba(11, 20, 24, 0.78)'; // a backing, so the legend reads over the traces

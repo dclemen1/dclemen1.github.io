@@ -8,11 +8,28 @@
  */
 export const STEPS = Object.freeze([
   {
+    title: 'The plot and Lumen',
+    targets: ['#plot'],
+    side: 'left',
+    text: 'Lumen, your bot, grows plants here. Every tile has a heater, the rods in its sides. Set it well and '
+      + 'the plant stays near the warmth it likes, and grows until you can harvest it. Too cold and it stops growing; too hot for '
+      + 'long and it dies. Lumen can only set the heater on the tile it stands on.',
+  },
+  {
+    title: 'The scope',
+    targets: ['#scope'],
+    side: 'left',
+    text: 'The scope draws one plant over time. The dashed line is the setpoint, the level to aim for, and '
+      + 'the plant grows only inside the shaded band around it. The warmth line is the plant itself. The '
+      + 'heater line is your setting, called the drive, u. Click a tile to pin the scope to its plant.',
+  },
+  {
     title: 'The editor',
     targets: ['#editor'],
     side: 'right',
-    text: 'This is the script editor. The tab named main holds your first script: a list of instructions that '
-      + 'Lumen, your bot, follows one after another. Click in the text to change it.',
+    text: 'You tell Lumen what to do by writing a script. The tab named main holds a short one that plants a '
+      + 'seed, sets the heater and waits. Lumen follows it one line after another. Click in the text to '
+      + 'change it.',
   },
   {
     title: 'Run, Stop and Step',
@@ -23,41 +40,26 @@ export const STEPS = Object.freeze([
       + 'when you press Run again.',
   },
   {
-    title: 'The plot and Lumen',
-    targets: ['#plot'],
-    side: 'left',
-    text: 'This is the plot, and Lumen works on it. Lumen can only act on the tile it stands on. Click a '
-      + 'tile to pin the scope to that plant, and click it again to let go.',
-  },
-  {
-    title: 'The scope',
-    targets: ['#scope'],
-    side: 'left',
-    text: 'The scope charts one plant over time. The output line is what the plant reports, such as its '
-      + 'warmth. The setpoint, dashed with its band shaded, is the level it should hold. The drive line, u, '
-      + 'is the heat your script gives the plant. Keep the output inside the band.',
-  },
-  {
     title: 'The top bar',
     targets: ['#topbar'],
     side: 'below',
-    text: 'The top bar counts your produce and primes for each species. It also shows the next step in the '
-      + 'Catalog and how much of its price you hold, the clock, and the speed buttons. It says paused '
-      + 'whenever the world is frozen.',
+    text: 'The top bar counts your harvest. A harvest with a high enough grade is a prime, and some things in '
+      + 'the Catalog cost primes. It also shows what to buy next and how much of the price you hold, the '
+      + 'clock, and the speed buttons. It says paused whenever the plot is frozen.',
   },
   {
     title: 'Catalog and Guide',
     targets: ['#topbar [data-act="catalog"]', '#topbar [data-act="guide"]'],
     side: 'below',
-    text: 'The Catalog is where you spend your harvest on new abilities. The Guide holds the lessons that '
-      + 'explain the ideas behind them. Every new ability brings a lesson of its own.',
+    text: 'The Catalog is where you spend your harvest on new abilities, plants and tiles. Many of them open '
+      + 'a new lesson in the Guide, which explains the idea you need next.',
   },
   {
     title: 'Your first lesson',
     targets: ['#topbar [data-act="guide"]'],
     side: 'below',
-    text: 'Your first lesson is in the Guide. It explains what a plant is and sets a small task for Lumen. '
-      + 'Read it, try it in the editor, and mark it Done when you are through.',
+    text: 'Your first lesson is in the Guide. It explains how the heater and the plant work together, then '
+      + 'asks you to harvest one Lagwort. Read it, try it in the editor, and press Done when you have.',
     last: true,
   },
 ]);

@@ -6,7 +6,8 @@
 // time, so 20x warp does not turn every act into a blink.
 
 import {
-  speciesHue, drawBed, drawBurst, drawHalo, drawLampBeam, drawPlant, drawBot, lampOn, plantLight, readPalette,
+  speciesHue, drawBed, drawBurst, drawHalo, drawHeater, drawHeaterGlow, drawLampBeam, drawPlant, drawBot,
+  heaterLevels, lampOn, plantLight, readPalette,
 } from './glyphs.js';
 
 const MARGIN = { left: 30, right: 12, top: 12, bottom: 26 };
@@ -462,15 +463,19 @@ export function mount(el, game, opts = {}) {
 
     // light: every plant throws a halo, and the lamp throws a cone ahead of Lumen, all added to the dark
     const lights = [];
+    const heaters = [];
     g.globalCompositeOperation = 'lighter';
     drawLampBeam(g, botX, botY, cell, heading, flash);
     for (let ty = 0; ty < n; ty += 1) {
       for (let tx = 0; tx < n; tx += 1) {
         const p = game.world.tile(tx, ty);
-        if (!p) continue;
         const cx = x0 + (tx + 0.5) * cell;
         const cy = y0 + (n - 1 - ty + 0.5) * cell;
-        const lamp = 0.6 * lampOn((cx - botX) / cell, (cy - botY) / cell, heading); // lit while in the cone
+        const levels = heaterLevels(p); // an empty tile has a heater too, switched off
+        drawHeaterGlow(g, levels, cx, cy, cell);
+        heaters.push([levels, cx, cy]);
+        if (!p) continue;
+        const lamp = 0.3 * lampOn((cx - botX) / cell, (cy - botY) / cell, heading); // lit while in the cone
         // a plant that has just wilted keeps its light for a moment, fading out
         let wilt = 0;
         const wk = `${tx},${ty}`;
@@ -485,7 +490,8 @@ export function mount(el, game, opts = {}) {
     }
     g.globalCompositeOperation = 'source-over';
 
-    // plants
+    // heaters, then the plants standing over them
+    for (const [levels, cx, cy] of heaters) drawHeater(g, levels, cx, cy, cell);
     for (const [p, light, cx, cy] of lights) drawPlant(g, p, light, cx, cy, cell, pal, now);
 
     // harvest bursts, added over the plants

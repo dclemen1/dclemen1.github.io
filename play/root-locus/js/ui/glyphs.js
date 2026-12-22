@@ -178,6 +178,10 @@ export function plantLight(plant, now, lamp, phase, wilt = 0) {
   return { state, glow, lit, hue, drive, pose, pt: lightPoint(plant, pose) };
 }
 
+// How strongly a plant shines at full glow. The heater rods are the brightest thing on a tile, and the plant only
+// answers them, so its light stays soft. Its own colours follow `lit`, which these leave alone.
+const SHINE = { halo: 0.38, reach: 0.5, bloom: 0.2, core: 0.55 };
+
 // ---- colour helpers: everything goes through col so the light level and the husk grey apply everywhere ----
 
 /** hsla string for a species colour at the plant's light level (a husk is grey ash). */
@@ -599,8 +603,8 @@ function soilTexture(size, scale, seed) {
 export function drawHalo(g, light, cx, cy, s) {
   if (light.glow <= 0.01) return;
   const k = light.glow;
-  const R = s * (0.3 + 0.95 * k);
-  const a = 0.75 * Math.pow(k, 1.1);
+  const R = s * (0.28 + SHINE.reach * k);
+  const a = SHINE.halo * Math.pow(k, 1.1);
   const lum = light.state === 'ripe' ? 68 : 55;
   const px = cx + light.pt.x * s; // the light comes from the part of the plant that shines
   const py = cy + light.pt.y * s;
@@ -628,6 +632,146 @@ export function drawHalo(g, light, cx, cy, s) {
   }
 }
 
+// The heater: a slim quartz rod set into each side wall of the planter box, warming the bed from the sides. It is
+// part of the box, so it neither grows nor sways with the plant. Like the soil, each level is drawn once into an
+// offscreen canvas and reused; the right side is the left one mirrored.
+const ROD = { wall: 0.435, x: 0.412, half: 0.33, pw: 0.12, ph: 0.8 }; // wall: the box's inner face; pw, ph: the picture
+const ROD_LEVELS = 32; // steps from off to full
+const HEATER_CANVAS = { willReadFrequently: true }; // kept in main memory: measured faster to draw from each frame
+const rodCache = new Map();
+const glowCache = new Map();
+
+/**
+ * How hard each rod of a tile's heater works, 0 to 1. Most species run both alike. One whose drive goes both ways
+ * (the Teeterstalk) runs one at a time: a positive drive lights the left rod, a negative one the right.
+ * @param {object|null} plant a sim plant, or null for an empty tile
+ * @returns {{ left: number, right: number }}
+ */
+export function heaterLevels(plant) {
+  if (!plant || plant.phase === 'husk') return { left: 0, right: 0 };
+  const { uMin, uMax } = plant.species;
+  const k = clamp(Math.abs(plant.u) / Math.max(Math.abs(uMin), Math.abs(uMax)), 0, 1);
+  if (uMin >= 0) return { left: k, right: k };
+  return plant.u >= 0 ? { left: k, right: 0 } : { left: 0, right: k };
+}
+
+/** The heater's colour at a level: deep red when low, orange when full. */
+const ember = (k, l, a) => `hsla(${(12 + 20 * k).toFixed(0)}, 95%, ${l.toFixed(0)}%, ${a.toFixed(3)})`;
+
+/** The left rod at one level, `px` device pixels to a tile side: a recess in the wall, a glass tube, its filament. */
+function rodPicture(level, px) {
+  const key = `${px}:${level}`;
+  const hit = rodCache.get(key);
+  if (hit) return hit;
+  if (rodCache.size > 4 * ROD_LEVELS) rodCache.clear();
+  const cv = document.createElement('canvas');
+  cv.width = Math.max(1, Math.round(px * ROD.pw));
+  cv.height = Math.max(1, Math.round(px * ROD.ph));
+  const t = cv.getContext('2d', HEATER_CANVAS);
+  t.scale(px, px);
+  t.translate(ROD.wall - ROD.x, ROD.ph / 2); // x = 0 on the rod's axis, the wall's face at the left edge
+  const H = ROD.half;
+  const k = level / ROD_LEVELS;
+  const bar = (w, h, style) => {
+    t.fillStyle = style;
+    t.beginPath();
+    t.roundRect(-w / 2, -h, w, 2 * h, w / 2);
+    t.fill();
+  };
+  bar(0.036, H + 0.022, 'rgba(0, 0, 0, 0.6)'); // the recess
+  const glass = t.createLinearGradient(-0.009, 0, 0.009, 0);
+  glass.addColorStop(0, '#1b262b');
+  glass.addColorStop(0.35, '#3a4a51');
+  glass.addColorStop(1, '#11191d');
+  bar(0.018, H, glass);
+  if (level > 0) {
+    // hottest in the middle, cooler toward the ends, as a real element is
+    const along = (l, a) => {
+      const gr = t.createLinearGradient(0, -H, 0, H);
+      for (const [at, f] of [[0, 0], [0.12, 0.55], [0.35, 0.95], [0.5, 1], [0.65, 0.95], [0.88, 0.55], [1, 0]]) {
+        gr.addColorStop(at, ember(k * f, l * (0.7 + 0.3 * f), a * f));
+      }
+      return gr;
+    };
+    const a = 0.35 + 0.65 * Math.pow(k, 0.6);
+    for (const w of [0.062, 0.05, 0.04, 0.031, 0.023]) bar(w, H, along(46, 0.14 * a)); // a soft bloom, in layers
+    bar(0.015, H, along(40 + 10 * k, 0.9 * a));
+    bar(0.005, H * 0.97, along(58 + 24 * k, a));
+  }
+  t.fillStyle = '#46555c'; // metal caps where the tube meets its holders
+  for (const y of [-H - 0.012, H - 0.012]) {
+    t.beginPath();
+    t.roundRect(-0.013, y, 0.026, 0.024, 0.005);
+    t.fill();
+  }
+  rodCache.set(key, cv);
+  return cv;
+}
+
+/** The warm light the left rod throws across the bed at one level, stretched to size when it is drawn. */
+function glowPicture(level) {
+  const hit = glowCache.get(level);
+  if (hit) return hit;
+  const k = level / ROD_LEVELS;
+  const cv = document.createElement('canvas');
+  cv.width = 128;
+  cv.height = 256;
+  const t = cv.getContext('2d', HEATER_CANVAS);
+  const gr = t.createRadialGradient(0, 128, 0, 0, 128, 128);
+  const a = 0.62 * Math.pow(k, 0.7);
+  for (const [at, f] of [[0, 1], [0.15, 0.7], [0.35, 0.4], [0.6, 0.16], [0.8, 0.045], [1, 0]]) {
+    gr.addColorStop(at, ember(k, 46, a * f));
+  }
+  t.fillStyle = gr;
+  t.fillRect(0, 0, 128, 256);
+  glowCache.set(level, cv);
+  return cv;
+}
+
+/** A level as a whole step; anything above zero shows at least the first. */
+const rodStep = (k) => (k > 0 ? Math.max(1, Math.round(k * ROD_LEVELS)) : 0);
+
+/** Calls `draw(level)` for each rod with x = 0 on that side's wall and x growing into the bed, in tile units. */
+function eachRod(g, levels, cx, cy, s, draw) {
+  for (const [k, side] of [[levels.left, 1], [levels.right, -1]]) {
+    g.save();
+    g.translate(cx - side * ROD.wall * s, cy);
+    g.scale(side * s, s);
+    draw(rodStep(k));
+    g.restore();
+  }
+}
+
+/**
+ * The additive glow the rods throw on the soil. It stays inside the box. Call with 'lighter' compositing set.
+ * @param {CanvasRenderingContext2D} g
+ * @param {{ left: number, right: number }} levels from heaterLevels
+ * @param {number} cx tile centre, in CSS pixels
+ * @param {number} cy
+ * @param {number} s tile side
+ */
+export function drawHeaterGlow(g, levels, cx, cy, s) {
+  if (!levels.left && !levels.right) return;
+  eachRod(g, levels, cx, cy, s, (level) => {
+    if (level > 0) g.drawImage(glowPicture(level), 0, -ROD.wall, 0.72, 2 * ROD.wall);
+  });
+}
+
+/**
+ * Draws a tile's two heater rods: dark glass when off, glowing with their level when on. Goes under the plant.
+ * @param {CanvasRenderingContext2D} g
+ * @param {{ left: number, right: number }} levels from heaterLevels
+ * @param {number} cx tile centre, in CSS pixels
+ * @param {number} cy
+ * @param {number} s tile side
+ */
+export function drawHeater(g, levels, cx, cy, s) {
+  const px = Math.max(8, Math.round(s * g.getTransform().a));
+  eachRod(g, levels, cx, cy, s, (level) => {
+    g.drawImage(rodPicture(level, px), 0, -ROD.ph / 2, ROD.pw, ROD.ph);
+  });
+}
+
 /**
  * Draws one plant on its tile: the species glyph lit by its own glow, a bloom at its heart, a progress bar
  * above it and a small error bar under it.
@@ -646,7 +790,7 @@ export function drawPlant(g, plant, light, cx, cy, s, pal, now) {
   const husk = light.state === 'husk';
   const c = {
     g, px: 1 / s, plant, sp, y, r: plant.r, u: plant.u, state: plant.state, pal, husk,
-    lit: light.lit, h: light.hue, glow: light.glow,
+    lit: light.lit, h: light.hue, glow: SHINE.core * light.glow,
   };
   g.save();
   g.translate(cx, cy);
@@ -665,7 +809,7 @@ export function drawPlant(g, plant, light, cx, cy, s, pal, now) {
     g.globalCompositeOperation = 'lighter';
     const { x: bx0, y: by0 } = light.pt;
     const gr = g.createRadialGradient(bx0, by0, 0, bx0, by0, 0.3);
-    const a = 0.5 * (light.glow - 0.3);
+    const a = SHINE.bloom * (light.glow - 0.3);
     gr.addColorStop(0, `hsla(${light.hue}, 95%, 70%, ${a})`);
     gr.addColorStop(1, `hsla(${light.hue}, 95%, 60%, 0)`);
     g.fillStyle = gr;
@@ -1277,7 +1421,7 @@ function beamSprite(len, scale) {
   cv.height = h;
   const t = cv.getContext('2d');
   const ay = h / 2;
-  const colour = (a) => `hsla(${LAMP_HUE}, 90%, 72%, ${a.toFixed(3)})`;
+  const colour = (a) => `hsla(${LAMP_HUE}, 45%, 80%, ${a.toFixed(3)})`;
   if (typeof t.createConicGradient === 'function') {
     // across the cone: a conic gradient about the apex, bright on the axis and gone at the edges
     const hf = BEAM_HALF / TAU;
@@ -1325,7 +1469,7 @@ export function drawLampBeam(g, cx, cy, s, heading, flash) {
   g.save();
   g.translate(cx, cy);
   g.rotate(heading);
-  g.globalAlpha = 0.34 + 0.2 * flash;
+  g.globalAlpha = 0.13 + 0.08 * flash; // faint: it lights the way, and the heater gives the heat
   g.drawImage(cv, 0, -h / 2, len, h);
   g.restore();
 }

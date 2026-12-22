@@ -3,7 +3,7 @@
 // editor, plot, console and scope, but has no title screen, walkthrough, lessons, catalog, sound or save:
 // it never reads or writes localStorage, and a reload starts it afresh.
 
-import { Game } from '../game/game.js';
+import { PreviewGame, STARTER } from './previewgame.js';
 import { advanceFrame, worldFrozen, formatClock } from './topbar.js';
 import * as editor from './editor.js';
 import * as consoleView from './console.js';
@@ -12,54 +12,10 @@ import * as scope from './scope.js';
 
 const MAX_FRAME = 0.25; // seconds of simulation one frame may ask for, as in main.js
 const WARPS = [1, 2, 5];
-const SCRIPT_NAME = 'pid';
-
-// Everything the language offers, the Springbean and an 80 Hz clock; the plot stays one tile.
-const UNLOCKED = ['loops', 'branches', 'arithmetic', 'variables', 'forloops', 'functions', 'sequences', 'dicts',
-  'brimcup', 'cpu1', 'droopbell', 'springbean', 'cpu2'];
-
-const STARTER = `# A PID loop holds a Springbean on its setpoint.
-# Change a gain and press Run. With kd = 0 it
-# overshoots and wilts; Reset brings a new plant.
-kp = 1
-ki = 0.6
-kd = 1.5
-while True:
-    sow(SPRINGBEAN)
-    r = target()
-    i = 0
-    prev = sense()
-    last = time()
-    while not ripe():
-        now = time()
-        dt = now - last
-        last = now
-        y = sense()
-        e = r - y
-        d = (y - prev) / dt
-        prev = y
-        u = kp * e + ki * i - kd * d
-        if u > 0 and u < 100:
-            i = i + e * dt
-        drive(u)
-    reap()
-`;
 
 function bootError(e) {
   const box = document.getElementById('boot-error');
   if (box) box.textContent += `${e && e.stack ? e.stack : String(e)}\n`;
-}
-
-/** A new game holding one script, with seed stock for as many harvests as anyone will watch. */
-function newGame(source) {
-  const game = new Game({ version: 1, unlocked: UNLOCKED, scripts: [{ name: SCRIPT_NAME, source }] });
-  for (const k of Object.keys(game.inventory)) game.inventory[k] = 1000;
-  // The full game's way out of a husk is uproot(); here it is the Reset button.
-  game.on('status', (status) => {
-    const p = game.world.tile(game.bot.x, game.bot.y);
-    if (status === 'error' && p && p.phase === 'husk') game.addLog('info', 'Press Reset for a new plant.');
-  });
-  return game;
 }
 
 /** The top bar: name, clock, pause and warp, Reset, Starter code and a link to the full game. */
@@ -137,13 +93,13 @@ function boot() {
 
   /** Starts a new game running `source`, and mounts the panels on it afresh. */
   function start(source) {
-    const game = newGame(source);
+    const game = new PreviewGame(source);
     state.game = game;
     state.ctx.paused = false;
     state.views = [
       editor.mount(document.getElementById('editor'), game, state.ctx),
       consoleView.mount(document.getElementById('console'), game),
-      plotview.mount(document.getElementById('plot'), game),
+      plotview.mount(document.getElementById('plot'), game, { maxCell: Infinity }), // one tile: let it fill the panel
       scope.mount(document.getElementById('scope'), game),
     ];
     // Run as the editor's Run button would, so its run and error marks follow this script.

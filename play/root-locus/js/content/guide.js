@@ -388,8 +388,8 @@ const FUNCTIONS = [
       "- `reap()`: reap a ripe plant and return its grade; otherwise do nothing and return None (a husk stays:",
       "  `uproot()` clears it). Extra cost 10.",
       "- `uproot()`: remove whatever is on the tile, with no yield. True or False. Extra cost 10.",
-      "- `drive(u)`: set the plant's heat, clamped to the species' range, and return the value used. The plant's",
-      "  light keeps burning at that level until you change it. Extra cost 2.",
+      "- `drive(u)`: set the tile's heater, clamped to the species' range, and return the value used. The heater",
+      "  stays at that level until you change it, and its rods glow to match. Extra cost 2.",
       "- `sense()`: the measured output, with sensor noise. Extra cost 2.",
       "- `target()`: the plant's setpoint.",
       "- `ripe()`: True or False.",
@@ -445,7 +445,7 @@ const FUNCTIONS = [
     id: 'api-arithmetic', title: 'Plant details', requires: 'arithmetic',
     body: md(
       "- `band()`: the plant's band: how far from the setpoint it still grows.",
-      "- `held()`: the heat the plant is holding now, the drive you last set.",
+      "- `held()`: the heater's setting now, the drive you last set.",
       "- `random()`: a random number from 0 up to (not including) 1.",
       "",
       "```",
@@ -472,7 +472,7 @@ const FUNCTIONS = [
     id: 'api-sequences', title: 'Position and limits', requires: 'sequences',
     body: md(
       "- `here()`: the tuple `(x, y)` of Lumen's tile.",
-      "- `limits()`: the tuple `(uMin, uMax)` of the plant's heat range.",
+      "- `limits()`: the tuple `(uMin, uMax)`, the lowest and highest drive for this plant.",
       "",
       "```",
       "x, y = here()",
@@ -584,8 +584,8 @@ const SPECIES_PAGES = [
   {
     id: 'species-teeterstalk', title: 'Teeterstalk', requires: 'teeterstalk',
     body: md(
-      "An unstable second-order plant. Its output is its lean in degrees. A positive drive warms its left side",
-      "and tips it right; a negative one warms its right side and tips it left. Lesson:",
+      "An unstable second-order plant. Its output is its lean in degrees. Only one of the two heater rods",
+      "runs at a time: a positive drive lights the left one and tips it right, a negative one the opposite. Lesson:",
       "[Unstable plants](#unstable).",
       "",
       "```",
