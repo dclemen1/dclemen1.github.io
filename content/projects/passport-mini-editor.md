@@ -1,5 +1,5 @@
 ---
-title: Passport Mini Editor
+title: Guitar tone editor for the Fender Passport Mini amp
 order: 8
 section: ai
 description: An editor for the Fender Passport Mini amp, built by reverse-engineering its USB protocol, that loads a song's guitar tone from about 8,800 community presets in one click.

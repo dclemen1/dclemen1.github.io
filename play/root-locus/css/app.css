@@ -193,5 +193,6 @@ body.preview .tab.add, body.preview .tab .x { display: none; }
 body.preview { min-width: 720px; } /* it may sit in a frame narrower than the game's 1024 px */
 .preview-tag { color: var(--muted); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; flex: none; }
 #topbar .grow { flex: 1 1 auto; }
+.btn.fullscreen { position: fixed; right: 4px; bottom: 4px; width: 26px; height: 26px; padding: 0; display: grid; place-items: center; z-index: 2; }
 #topbar a.btn { text-decoration: none; flex: none; }
 @media (max-width: 900px) { body.preview #topbar { gap: 8px; } body.preview .preview-tag { display: none; } }

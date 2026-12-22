@@ -570,9 +570,12 @@ def blocks(lines: list[str], links: Links, indent: str) -> list[str]:
 
 
 # The D-inside-C mark at the start of the header's title block, drawn inline so the stylesheet can colour it.
+# The D is the outline of a D-shaft; every curve is centred on 16,16. The icons (favicon.ico, assets/img) are this same
+# drawing at 0.9 scale on a green tile, except the 16 px one, whose D is solid so it stays sharp.
 MARK = ('<svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">'
-        '<path class="mark-c" d="M23.42 8.58A10.5 10.5 0 1 0 23.42 23.42" fill="none" stroke="currentColor"'
-        ' stroke-width="4.6"/><path class="mark-d" d="M12.4 11H14a5 5 0 0 1 0 10h-1.6z"/></svg>')
+        '<path class="mark-c" d="M23.78 8.22A11 11 0 1 0 23.78 23.78" fill="none" stroke="currentColor"'
+        ' stroke-width="3"/><path class="mark-d" fill-rule="evenodd" d="M12.4 10.71A6.4 6.4 0 1 1 12.4 21.29z'
+        'M15.2 12.49A3.6 3.6 0 1 1 15.2 19.51z"/></svg>')
 
 
 # Icons for a "::: links" box, chosen by where the link goes: GitHub's and LinkedIn's marks, an envelope for

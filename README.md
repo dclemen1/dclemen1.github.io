@@ -13,7 +13,7 @@ I'm a mechanical engineering graduate student finishing an MScE at the Universit
 | [Hand force manipulandum](https://dclemen1.github.io/projects/hand-force-manipulandum.html) | A hand-held device that measures each finger's force and position, for UNB's Institute of Biomedical Engineering. Senior design capstone; I led the mechanism |
 | [Harvest fuel transporter](https://dclemen1.github.io/projects/fuel-transporter.html) | A remote-controlled robot that vacuums up small balls and lifts a full container of them onto its base. Built with one teammate; placed 2nd of 8 |
 | [Automatic ball launcher](https://dclemen1.github.io/projects/ball-launcher.html) | A tennis-ball launcher for a dog, designed and drawn in Inventor but never built. I made the 23-sheet drawing package |
-| [Passport Mini Editor](https://dclemen1.github.io/projects/passport-mini-editor.html) | A replacement for Fender's discontinued FUSE amp editor. Code by Claude |
+| [Guitar tone editor for the Fender Passport Mini amp](https://dclemen1.github.io/projects/passport-mini-editor.html) | A replacement for Fender's discontinued FUSE amp editor. Code by Claude |
 | [Root Locus](https://dclemen1.github.io/projects/root-locus.html) | A farming game that introduces controls engineering, playable in the browser. Code by Claude |
 
 ## How it's built

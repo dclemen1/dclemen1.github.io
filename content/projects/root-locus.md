@@ -51,7 +51,7 @@ The species were modelled in Python before any game code existed. The first simu
 
 - An interpreter for a subset of Python, written in JavaScript, that charges game time for every operation.
 - A deterministic simulation engine, so every run reproduces and the tests can pin exact numbers.
-- 322 automated tests, run in headless Chrome.
+- 325 automated tests, run in headless Chrome.
 
 ## My role
 

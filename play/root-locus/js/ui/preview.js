@@ -62,7 +62,7 @@ function newGame(source) {
   return game;
 }
 
-/** The top bar: name, clock, pause and warp, Reset, Starter code, Full screen and a link to the full game. */
+/** The top bar: name, clock, pause and warp, Reset, Starter code and a link to the full game. */
 function mountBar(el, state, actions) {
   el.innerHTML = '<span class="brand">ROOT LOCUS</span><span class="preview-tag">preview</span>'
     + '<span class="readout">t <b data-f="t"></b> &nbsp; <b data-f="hz"></b>'
@@ -70,7 +70,6 @@ function mountBar(el, state, actions) {
     + '<div class="warp"></div><span class="grow"></span>'
     + '<button type="button" class="btn" data-act="reset" title="A new plant and clock; your code stays">Reset</button>'
     + '<button type="button" class="btn" data-act="starter" title="Put back the starting script">Starter code</button>'
-    + '<button type="button" class="btn" data-act="fullscreen" hidden>Full screen</button>'
     + '<a class="btn" href="index.html" target="_blank" rel="noopener">Full game</a>';
   const tEl = el.querySelector('[data-f="t"]');
   const hzEl = el.querySelector('[data-f="hz"]');
@@ -94,18 +93,6 @@ function mountBar(el, state, actions) {
   });
   el.querySelector('[data-act="reset"]').addEventListener('click', actions.reset);
   el.querySelector('[data-act="starter"]').addEventListener('click', actions.starter);
-  // Full screen, where the browser allows it (in a frame, only if the frame allows it).
-  const fsBtn = el.querySelector('[data-act="fullscreen"]');
-  if (document.fullscreenEnabled) {
-    fsBtn.hidden = false;
-    fsBtn.addEventListener('click', () => {
-      if (document.fullscreenElement) document.exitFullscreen();
-      else document.documentElement.requestFullscreen().catch(() => {});
-    });
-    document.addEventListener('fullscreenchange', () => {
-      fsBtn.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
-    });
-  }
   return {
     update() {
       const { game, ctx } = state;
@@ -116,6 +103,33 @@ function mountBar(el, state, actions) {
       WARPS.forEach((w, i) => warpBtns[i].classList.toggle('on', !ctx.paused && game.settings.warp === w));
     },
   };
+}
+
+/**
+ * The full screen button: an icon in the page's bottom right corner, which the scope's axes leave empty. Added
+ * only where the browser allows full screen (in a frame, only if the frame allows it).
+ */
+function mountFullscreen() {
+  if (!document.fullscreenEnabled) return;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn fullscreen';
+  const show = () => {
+    const on = !!document.fullscreenElement;
+    btn.title = on ? 'Exit full screen' : 'Full screen';
+    btn.setAttribute('aria-label', btn.title);
+    // Four corners, pointing out to enter and in to leave.
+    btn.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="'
+      + (on ? 'M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4' : 'M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4')
+      + '" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+  };
+  btn.addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen().catch(() => {});
+  });
+  document.addEventListener('fullscreenchange', show);
+  show();
+  document.body.appendChild(btn);
 }
 
 function boot() {
@@ -144,6 +158,8 @@ function boot() {
       start(STARTER);
     },
   });
+
+  mountFullscreen();
 
   start(STARTER);
   window.rootLocus = state; // for debugging from the console and for headless checks
