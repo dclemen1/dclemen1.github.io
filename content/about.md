@@ -5,20 +5,20 @@ description: About Derek Clement, a mechatronics and controls engineering gradua
 
 ![Derek Clement](../assets/img/headshot.jpg)
 
-I'm a mechatronics and controls engineering graduate student finishing a Master of Science in Engineering at the University of New Brunswick. My thesis is on adaptive multi-model control of a winch that raises and lowers a sensor package below an ocean buoy. Most of that work happens on a test bench: building the hardware, measuring it until I can trust a model of it, and designing controllers that hold up on the real thing.
+I'm a mechatronics and controls engineering graduate student finishing a Master of Science in Engineering at the University of New Brunswick. My thesis is on adaptive multi-model control of a winch that raises and lowers a sensor package below an ocean buoy. Most of that work happens on a test bench: building the hardware, measuring it until I can trust a model of it, and designing controllers for it.
 
-I'm looking for work in mechatronics, test and validation, mechanical design, and control systems. The projects here cover that range: system identification and controller design, mechanical design for a research client, an embedded competition robot, and two software projects built with AI that I directed and tested.
+I'm looking for work in mechatronics, test and validation, mechanical design, and control systems.
 
-Over the past year I've also learned how to use AI well in engineering work. I write specifications precise enough to build from, set rules for what it may and may not do, and check what it produces against real hardware and data before I trust it.
+I also use AI in my engineering work. I write precise specifications, set rules for what it may and may not do, and check what it produces against real hardware and data before I trust it.
 
 ## Experience
 
-- **Graduate teaching assistant**, University of New Brunswick (September 2025 - present). Tutorials and labs in undergraduate system dynamics, mechatronic design and manufacturing courses.
-- **Makerspace facilitator**, University of New Brunswick (September 2025 - present). I help students turn designs into prototypes: advice on CAD and fabrication, and supervision on the 3D printers, electronics benches and a 100 W CO2 laser cutter.
-- **Engineering student co-op**, New Brunswick Department of Transportation and Infrastructure (May - August 2024). Collected and analyzed traffic data from tube counters, induction loops and cameras, and maintained and troubleshot the traffic counters.
-- **Prototype engineering student co-op**, Thermtest (Forsta Varme Technologies) (May - August 2023). Built and tested thermal-measurement prototypes, designed a micron-precision prototype for setting adhesive samples, and wrote Python scripts that streamlined the calibration of heat flux sensors.
-- **Mechanical lead and project manager**, CubeSat VIOLET (September 2022 - April 2023). Made the drawings for the machine shops, assembled and tuned the ground-station antennas, and recruited the volunteers who got the satellite finished and delivered to the Canadian Space Agency.
-- **Simulator assembly technician co-op**, Bluedrop Training and Simulation (May - August 2022). Designed and documented over 20 components and subassemblies for mixed-reality training simulators, with a fabrication package and bill of materials, and assembled rear-hoist and gunnery training equipment.
+- **Graduate teaching assistant**, University of New Brunswick (September 2025 - present). Tutorials and labs in system dynamics, mechatronic design and manufacturing.
+- **Makerspace facilitator**, University of New Brunswick (September 2025 - present). I help students with CAD and fabrication, and supervise the 3D printers, electronics benches and laser cutter.
+- **Engineering student co-op**, New Brunswick Department of Transportation and Infrastructure (May - August 2024). Collected and analyzed traffic data, and maintained and troubleshot the traffic counters.
+- **Prototype engineering student co-op**, Thermtest (Forsta Varme Technologies) (May - August 2023). Built and tested thermal-measurement prototypes, and wrote Python scripts that streamlined the calibration of heat flux sensors.
+- **Mechanical lead and project manager**, CubeSat VIOLET (September 2022 - April 2023). Made the machine-shop drawings, assembled and tuned the ground-station antennas, and recruited the volunteers who got the satellite finished and delivered to the Canadian Space Agency.
+- **Simulator assembly technician co-op**, Bluedrop Training and Simulation (May - August 2022). Designed and documented over 20 components and subassemblies for mixed-reality training simulators.
 
 ## Education
 
