@@ -67,7 +67,7 @@
         <li><strong>The motor constants are well determined.</strong> The torque constant is 0.0293&nbsp;N·m/A, repeatable to ±0.5&nbsp;% between runs and days. The resistance is 0.74&nbsp;Ω cold, lower than the 1&nbsp;Ω assumed when the bench was built.</li>
         <li><strong>The motor and worm dominate the losses.</strong> Of about 25&nbsp;mN·m of no-load friction at half speed, the motor and planetary account for 15&nbsp;mN·m, the worm for 9&nbsp;mN·m, and the drum's bearing and slip ring for about 1.5&nbsp;mN·m.</li>
         <li><strong>Starting takes more than running.</strong> With the drum fitted, breakaway torque is 1.4 to 2.1 times the running friction.</li>
-        <li><strong>The worm holds the load with the power off.</strong> It took the equivalent of 13 to 45&nbsp;kg hanging on the drum before the worm slipped.</li>
+        <li><strong>The worm holds a resting load with the power off, up to a point.</strong> It took the equivalent of 13 to 45&nbsp;kg hanging on the drum before the worm slipped. Once it is turning, about 13&nbsp;kg keeps it going, so a heavier load that is already moving would keep running out.</li>
       </ul>
       <figure><img src="../assets/img/winch/friction-map.png" alt="Friction against motor speed for each stage of the drivetrain, in both directions, with linear fits" width="1275" height="750" loading="lazy"><figcaption>Friction against motor speed for each stage of the drivetrain, in both directions, with linear fits</figcaption></figure>
       <figure><img src="../assets/img/winch/chirp-bode.png" alt="Frequency response of the motor and worm from three chirp runs. A model with a short delay and one pole matches; without the delay (dashed) it misses the phase" width="1320" height="825" loading="lazy"><figcaption>Frequency response of the motor and worm from three chirp runs. A model with a short delay and one pole matches; without the delay (dashed) it misses the phase</figcaption></figure>
@@ -79,7 +79,7 @@
       <p>The chirp data suggested almost no free play (backlash) between motor and drum, about 0.13°. Rocking the drum by hand between its stops measured 2.7 to 2.9°, twenty times more, so I corrected the earlier estimate.</p>
       <p>No-load data also can't pin down the worm's efficiency in each direction or the drivetrain's stiffness: very different values fit equally well. I report those as unknown, and the loaded tests are designed to measure them.</p>
       <h2>What's next</h2>
-      <p>Tests with a hanging weight and with the tether, to measure what no-load runs can't, then closed-loop depth control on the bench.</p>
+      <p>Loaded tests, to measure what no-load runs can't. The first runs, lifting and lowering a 4.5&nbsp;kg weight, are done and being analysed. More weights and the tether come next, then closed-loop depth control on the bench.</p>
       <h2>My role</h2>
       <p>I inherited an early design for the bench, rebuilt most of it, and ran every test on it. I developed the firmware, the PC tools, the test plans and the analysis with Claude, Anthropic's AI model. I checked every result against the hardware, and every number traces back to a logged run.</p>
 

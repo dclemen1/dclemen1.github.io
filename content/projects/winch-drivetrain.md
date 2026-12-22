@@ -46,7 +46,7 @@ The bench is a dry version of the winch: a DC motor drives a drum through a 13:1
 - **The motor constants are well determined.** The torque constant is 0.0293 N·m/A, repeatable to ±0.5 % between runs and days. The resistance is 0.74 Ω cold, lower than the 1 Ω assumed when the bench was built.
 - **The motor and worm dominate the losses.** Of about 25 mN·m of no-load friction at half speed, the motor and planetary account for 15 mN·m, the worm for 9 mN·m, and the drum's bearing and slip ring for about 1.5 mN·m.
 - **Starting takes more than running.** With the drum fitted, breakaway torque is 1.4 to 2.1 times the running friction.
-- **The worm holds the load with the power off.** It took the equivalent of 13 to 45 kg hanging on the drum before the worm slipped.
+- **The worm holds a resting load with the power off, up to a point.** It took the equivalent of 13 to 45 kg hanging on the drum before the worm slipped. Once it is turning, about 13 kg keeps it going, so a heavier load that is already moving would keep running out.
 
 ![Friction against motor speed for each stage of the drivetrain, in both directions, with linear fits](../../assets/img/winch/friction-map.png)
 
@@ -68,7 +68,7 @@ No-load data also can't pin down the worm's efficiency in each direction or the 
 
 ## What's next
 
-Tests with a hanging weight and with the tether, to measure what no-load runs can't, then closed-loop depth control on the bench.
+Loaded tests, to measure what no-load runs can't. The first runs, lifting and lowering a 4.5 kg weight, are done and being analysed. More weights and the tether come next, then closed-loop depth control on the bench.
 
 ## My role
 
