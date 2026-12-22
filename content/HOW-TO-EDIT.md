@@ -26,6 +26,7 @@ The lines between the two `---` lines set the page details:
 | `card:` | The short blurb on this project's home-page card |
 | `tags:` | The card tags, separated by commas |
 | `areas:` | Which filter buttons on the home page show this card, separated by commas: Mechanical, Mechatronics, Controls, Testing, Software. See "The home page filter" below |
+| `section: ai` | For a project whose code Claude wrote. Adds the green strip saying who did what to its card and page, and puts it under the "Built with AI" filter button |
 | `hero_model:` | Home page only: the 3D model beside your name, then `|` and its caption: `../assets/models/hfm.glb | Caption`. Delete the line for the plain hero. A model with an `explode` animation gets an Explode button |
 | `picture:` | The card picture: `[media: …]` until there is one, then a path such as `../../assets/img/mpc/step.jpg` |
 

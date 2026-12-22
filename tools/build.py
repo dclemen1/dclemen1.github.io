@@ -715,11 +715,12 @@ def build_project(source: Path, projects: list[tuple[Path, dict]]) -> str:
     out_path = output_for(source)
     links = Links(source, out_path)
     idx = [p for p, _ in projects].index(source)
-    sec = section_of(meta)
     main = ["  <main>", f'    <article class="project" data-n="{idx + 1:02d}" data-total="{len(projects):02d}">',
-            f'      <p class="kicker"><a href="../index.html#{sec[0]}">&larr; {sec[1]}</a></p>',
+            f'      <p class="kicker"><a href="../index.html#projects">&larr; Projects</a></p>',
             f"      <h1>{inline(meta['title'], links)}</h1>"]
     main += lede(meta.get("intro", ""), links, "      ")
+    if built_with_ai(meta):
+        main.append(f"      {credit_html(meta)}")
     tags = "".join(f"<li>{inline(t.strip(), links)}</li>" for t in meta.get("tags", "").split(",") if t.strip())
     if tags:
         main.append(f'      <ul class="tags project-tags">{tags}</ul>')
@@ -748,11 +749,21 @@ def build_project(source: Path, projects: list[tuple[Path, dict]]) -> str:
     return "\n".join(page)
 
 
-SECTIONS = {"": ("projects", "Projects"), "ai": ("ai", "Built with AI")}
+# A project with "section: ai" in its header had its code written by Claude. It gets a strip saying who did what, on its
+# card and at the top of its page, and shows under the filter's "Built with AI" button.
+AI_AREA = "Built with AI"
+CREDIT = [("Code", "Claude (AI)"), ("Idea, design, testing", NAME)]
 
 
-def section_of(meta: dict) -> tuple[str, str]:
-    return SECTIONS[meta.get("section", "").strip().lower()]
+def built_with_ai(meta: dict) -> bool:
+    return meta.get("section", "").strip().lower() == "ai"
+
+
+def credit_html(meta: dict) -> str:
+    """The strip on an AI-built project, or nothing."""
+    if not built_with_ai(meta):
+        return ""
+    return '<dl class="credit">' + "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in CREDIT) + "</dl>"
 
 
 # The home page's filter: each project's "areas:" line picks from this list, and each area in use gets a button,
@@ -776,7 +787,7 @@ def areas_of(path: Path, meta: dict) -> list[str]:
                              f" Use: {', '.join(AREAS)}. (To add an area, put it in AREAS in tools/build.py.)")
         if name and known[name.lower()] not in out:
             out.append(known[name.lower()])
-    return out
+    return out + ([AI_AREA] if built_with_ai(meta) else [])
 
 
 def filter_html(projects: list[tuple[Path, dict]]) -> list[str]:
@@ -785,7 +796,7 @@ def filter_html(projects: list[tuple[Path, dict]]) -> list[str]:
     used = [a for p, m in projects for a in areas_of(p, m)]
     if not used:
         return []
-    buttons = [("", "All", len(projects))] + [(area_key(a), a, used.count(a)) for a in AREAS if a in used]
+    buttons = [("", "All", len(projects))] + [(area_key(a), a, used.count(a)) for a in AREAS + [AI_AREA] if a in used]
     out = ['      <div class="filter" role="group" aria-labelledby="filter-label" hidden>',
            '        <span class="filter-label" id="filter-label">Filter by area</span>']
     for key, label, count in buttons:
@@ -880,18 +891,10 @@ def build_home(source: Path, projects: list[tuple[Path, dict]]) -> str:
     # The "projects" anchor is on the whole list, not its first heading: a #projects link then opens with the filter
     # in view, and still works when the filter has hidden that heading.
     main += ["", '    <div id="projects">'] + filter_html(projects)
-    for key, (anchor, label) in SECTIONS.items():
-        group = [(p, m) for p, m in projects if section_of(m)[0] == anchor]
-        if not group:
-            continue
-        ident = "" if anchor == "projects" else f' id="{anchor}"'
-        main += ["", '    <section class="card-group">',
-                 f'    <h2 class="section-title"{ident} data-count="{len(group):02d}">{label}</h2>']
-        if meta.get(f"{anchor}_intro"):
-            main.append(f'    <p class="section-intro">{inline(meta[f"{anchor}_intro"], links)}</p>')
-        main += ['    <div class="cards">']
-        main += cards(group, source)
-        main += ["", "    </div>", "    </section>"]
+    main += ["", '    <section class="card-group">',
+             f'    <h2 class="section-title" data-count="{len(projects):02d}">Projects</h2>', '    <div class="cards">']
+    main += cards(projects, source)
+    main += ["", "    </div>", "    </section>"]
     main += ["    </div>", "  </main>"]
     body_html = "\n".join(main)
     foot = meta.get("footer", "")
@@ -931,7 +934,8 @@ def cards(projects: list[tuple[Path, dict]], source: Path) -> list[str]:
         result_html = f'          <p class="result">{inline(result, pl)}</p>' if result else ""
         href = output_for(path).relative_to(SITE).as_posix()
         areas = " ".join(area_key(a) for a in areas_of(path, pm))
-        main += ["", f"      <!-- {n} -->", f'      <article class="card" data-areas="{areas}">', f"        {thumb_html}",
+        main += ["", f"      <!-- {n} -->", f'      <article class="card{" ai" if built_with_ai(pm) else ""}" data-areas="{areas}">',
+                 f"        {thumb_html}{credit_html(pm)}",
                  '        <div class="body">', f'          <ul class="tags">{tags}</ul>',
                  f'          <h3><a href="{href}">{inline(pm["title"], pl)}</a></h3>',
                  f"          {card_html}"] + ([result_html] if result_html else []) + ["        </div>", "      </article>"]

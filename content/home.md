@@ -4,7 +4,6 @@ description: Mechanical engineering graduate student finishing an MScE at the Un
 intro: Mechanical engineering graduate student finishing an MScE (Master of Science in Engineering) at the University of New Brunswick, working on the design, testing and control of mechatronic systems. I like to make things that move well.
 footer: Built using Claude.
 hero_model: ../assets/models/hfm.glb | The hand force manipulandum. Drag to turn it, right-drag to move it.
-ai_intro: Software I conceived, designed and tested, with the code written by Claude, Anthropic's AI model. Each page says exactly which parts were mine.
 ---
 
 ::: links

@@ -269,6 +269,15 @@ main { width: min(var(--wide), 100% - 2.5rem); margin: 0 auto; counter-reset: pa
 .card h3 a::after { content: ""; position: absolute; inset: 0; }   /* whole card clickable */
 .card p { order: 2; margin: 0; color: var(--muted); font-size: 0.93rem; }
 /* The headline result: a measured line in the title-block style, set above the tags. */
+/* Who did what on an AI-built project: a solid strip under the card's picture, and under the intro on its page. */
+.credit { display: grid; grid-template-columns: auto 1fr; margin: 0; background: var(--accent); color: var(--bg); }
+.credit div { padding: 0.5rem 1.1rem 0.55rem; }
+.credit div + div { border-left: 1px solid color-mix(in srgb, var(--bg) 35%, transparent); }
+.credit dt { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.credit dd { margin: 0.1rem 0 0; font-family: var(--display); font-size: 1.02rem; }
+.project > .credit { margin: 1.25rem 0; }
+.card.ai { border-color: var(--accent); }
+.card.ai .thumb { border-bottom: 0; }
 .card .result {
   order: 2; margin: 0.15rem 0 0; padding: 0.35rem 0 0.35rem 0.6rem;
   border-left: 2px solid var(--accent);
