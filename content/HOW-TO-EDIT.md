@@ -48,7 +48,7 @@ Only use an area the project's own page backs up, because an interviewer may ask
 
 To add an area, put its name in the `AREAS` list in `tools/build.py`, then use it in a project's header. The buttons follow the order of that list, and an area no project uses gets no button. If a header has a name that isn't in the list, the build stops and tells you which file it's in.
 
-To send someone a filtered view, press the button and copy the address: `https://dclemen1.github.io/index.html?area=controls#projects`.
+To send someone a filtered view, press the button and copy the address: `https://dclemen1.github.io/?area=controls#projects`.
 
 ## Boxes in the text
 

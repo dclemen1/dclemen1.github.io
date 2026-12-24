@@ -623,11 +623,26 @@ def output_for(source: Path) -> Path:
     return SITE / rel.with_suffix(".html")
 
 
+def clean(url: str) -> str:
+    """A page's address without its ".html" (GitHub Pages serves both): "about.html" -> "about", "index.html" -> "./"."""
+    path, rest = re.fullmatch(r"([^?#]*)(.*)", url, re.S).groups()
+    if path == "index.html" or path.endswith("/index.html"):
+        path = path[:-len("index.html")] or "./"
+    elif path.endswith(".html"):
+        path = path[:-len(".html")]
+    return path + rest
+
+
+def clean_links(page: str) -> str:
+    """Take ".html" off every link to a page of this site. Links to other sites are left alone."""
+    return re.sub(r'href="(?![a-z]+:)([^"]*)"', lambda m: f'href="{clean(m.group(1))}"', page)
+
+
 def share_tags(title: str, description: str, source: Path, meta: dict) -> list[str]:
     """Link-preview tags (Open Graph, read by LinkedIn, Facebook, Slack, iMessage and X).
     The picture is the page's `share:` or `picture:` from its header, else the site default."""
     out = output_for(source).relative_to(SITE).as_posix()
-    url = f"{SITE_URL}/" if out == "index.html" else f"{SITE_URL}/{out}"
+    url = f"{SITE_URL}/" if out == "index.html" else f"{SITE_URL}/{clean(out)}"
     pic = meta.get("share") or meta.get("picture") or ""
     if pic and not pic.startswith("["):
         img = (source.parent / pic).resolve().relative_to(SITE).as_posix()
@@ -811,7 +826,7 @@ def filter_html(projects: list[tuple[Path, dict]]) -> list[str]:
 
 
 # The filter: one area at a time; pressing the pressed button again goes back to All. A section with no card left
-# is hidden whole. The choice is kept in the address (index.html?area=controls#projects), so a filtered view can
+# is hidden whole. The choice is kept in the address (/?area=controls#projects), so a filtered view can
 # be sent as a link, and Back from a project page returns to it. An unknown area shows everything. A link straight
 # to a section (#ai) beats the filter: if the filter would hide that section, the filter is dropped.
 FILTER_SCRIPT = """  <script>
@@ -984,8 +999,9 @@ def build() -> list[Path]:
             pages[output_for(p)] = build_plain(p, p.stem)
     for p, _ in projects:
         pages[output_for(p)] = build_project(p, projects)
+    pages = {p: clean_links(text) for p, text in pages.items()}
     # for search engines: every page but the 404, and where to find that list
-    urls = [f"{SITE_URL}/" if p.name == "index.html" else f"{SITE_URL}/{p.relative_to(SITE).as_posix()}"
+    urls = [f"{SITE_URL}/" if p.name == "index.html" else f"{SITE_URL}/{clean(p.relative_to(SITE).as_posix())}"
             for p in pages if p.name != "404.html"]
     pages[SITE / "sitemap.xml"] = ("\n".join(['<?xml version="1.0" encoding="UTF-8"?>', "<!-- Built from content/ by tools/build.py -->",
                                               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -1008,6 +1024,11 @@ def serve() -> None:
     class Quiet(SimpleHTTPRequestHandler):
         def log_message(self, *args):
             pass
+
+        def translate_path(self, path):
+            # like GitHub Pages: /about shows about.html
+            found = super().translate_path(path)
+            return found if os.path.exists(found) or not os.path.exists(found + ".html") else found + ".html"
 
         def end_headers(self):
             # preview only: the browser must fetch every file fresh, so a plain refresh shows the latest build

@@ -8,13 +8,13 @@ I'm a mechanical engineering graduate student finishing an MScE at the Universit
 
 | Project | What it is |
 |---|---|
-| [Winch test bench](https://dclemen1.github.io/projects/winch-drivetrain.html) | A test bench for my thesis winch, and the measurements behind its model. The model matches unseen runs within 1-2 % in speed |
-| [Model predictive control of a DC motor](https://dclemen1.github.io/projects/mpc-dc-motor.html) | A small DC motor identified from pseudo-random tests, then run by a model predictive controller in real time |
-| [Hand force manipulandum](https://dclemen1.github.io/projects/hand-force-manipulandum.html) | A hand-held device that measures each finger's force and position, for UNB's Institute of Biomedical Engineering. Senior design capstone; I led the mechanism |
-| [Harvest fuel transporter](https://dclemen1.github.io/projects/fuel-transporter.html) | A remote-controlled robot that vacuums up small balls and lifts a full container of them onto its base. Built with one teammate; placed 2nd of 8 |
-| [Automatic ball launcher](https://dclemen1.github.io/projects/ball-launcher.html) | A tennis-ball launcher for a dog, designed and drawn in Inventor but never built. I made the 23-sheet drawing package |
-| [Guitar tone editor for the Fender Passport Mini amp](https://dclemen1.github.io/projects/passport-mini-editor.html) | A replacement for Fender's discontinued FUSE amp editor. Code by Claude |
-| [Root Locus](https://dclemen1.github.io/projects/root-locus.html) | A farming game that introduces controls engineering, playable in the browser. Code by Claude |
+| [Winch test bench](https://dclemen1.github.io/projects/winch-drivetrain) | A test bench for my thesis winch, and the measurements behind its model. The model matches unseen runs within 1-2 % in speed |
+| [Model predictive control of a DC motor](https://dclemen1.github.io/projects/mpc-dc-motor) | A small DC motor identified from pseudo-random tests, then run by a model predictive controller in real time |
+| [Hand force manipulandum](https://dclemen1.github.io/projects/hand-force-manipulandum) | A hand-held device that measures each finger's force and position, for UNB's Institute of Biomedical Engineering. Senior design capstone; I led the mechanism |
+| [Harvest fuel transporter](https://dclemen1.github.io/projects/fuel-transporter) | A remote-controlled robot that vacuums up small balls and lifts a full container of them onto its base. Built with one teammate; placed 2nd of 8 |
+| [Automatic ball launcher](https://dclemen1.github.io/projects/ball-launcher) | A tennis-ball launcher for a dog, designed and drawn in Inventor but never built. I made the 23-sheet drawing package |
+| [Guitar tone editor for the Fender Passport Mini amp](https://dclemen1.github.io/projects/passport-mini-editor) | A replacement for Fender's discontinued FUSE amp editor. Code by Claude |
+| [Root Locus](https://dclemen1.github.io/projects/root-locus) | A farming game that introduces controls engineering, playable in the browser. Code by Claude |
 
 ## How it's built
 

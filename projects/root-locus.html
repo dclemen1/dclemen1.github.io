@@ -6,12 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Root Locus - Derek Clement</title>
   <meta name="description" content="A programming game that teaches feedback control, from on-off switching to the Smith predictor, through six species of dynamic plant.">
-  <link rel="canonical" href="https://dclemen1.github.io/projects/root-locus.html">
+  <link rel="canonical" href="https://dclemen1.github.io/projects/root-locus">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Derek Clement">
   <meta property="og:title" content="Root Locus - Derek Clement">
   <meta property="og:description" content="A programming game that teaches feedback control, from on-off switching to the Smith predictor, through six species of dynamic plant.">
-  <meta property="og:url" content="https://dclemen1.github.io/projects/root-locus.html">
+  <meta property="og:url" content="https://dclemen1.github.io/projects/root-locus">
   <meta property="og:image" content="https://dclemen1.github.io/assets/img/root-locus/game.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.ico" sizes="any">
@@ -24,10 +24,10 @@
 
   <header class="site-header">
     <div class="inner">
-      <a class="site-name" href="../index.html" aria-label="Derek Clement, home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path class="mark-c" d="M23.78 8.22A11 11 0 1 0 23.78 23.78" fill="none" stroke="currentColor" stroke-width="3"/><path class="mark-d" fill-rule="evenodd" d="M12.4 10.71A6.4 6.4 0 1 1 12.4 21.29zM15.2 12.49A3.6 3.6 0 1 1 15.2 19.51z"/></svg></a>
+      <a class="site-name" href="../" aria-label="Derek Clement, home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path class="mark-c" d="M23.78 8.22A11 11 0 1 0 23.78 23.78" fill="none" stroke="currentColor" stroke-width="3"/><path class="mark-d" fill-rule="evenodd" d="M12.4 10.71A6.4 6.4 0 1 1 12.4 21.29zM15.2 12.49A3.6 3.6 0 1 1 15.2 19.51z"/></svg></a>
       <nav class="site-nav">
-        <a href="../index.html#projects">Projects</a>
-        <a href="../about.html">About</a>
+        <a href="../#projects">Projects</a>
+        <a href="../about">About</a>
         <a href="../assets/resume.pdf">Resume (PDF)</a>
       </nav>
     </div>
@@ -35,7 +35,7 @@
 
   <main>
     <article class="project" data-n="07" data-total="07">
-      <p class="kicker"><a href="../index.html#projects">&larr; Projects</a></p>
+      <p class="kicker"><a href="../#projects">&larr; Projects</a></p>
       <h1>Root Locus</h1>
       <p class="lede">A programming game where farming is feedback control.</p>
       <dl class="credit"><div><dt>Code</dt><dd>Claude (AI)</dd></div><div><dt>Idea, design, testing</dt><dd>Derek Clement</dd></div></dl>
@@ -47,7 +47,7 @@
         <dt>Code by</dt><dd>Claude (Anthropic's AI model), from my design and specifications</dd>
       </dl>
       <figure><video src="../assets/img/root-locus/clip.mp4" controls muted loop playsinline preload="none" poster="../assets/img/root-locus/clip-poster.webp" width="1280" height="823"></video><figcaption>45 seconds of play at twice speed: a PID script grows a Springbean, and the scope shows its height overshoot once and settle on the setpoint</figcaption></figure>
-      <figure class="embed"><div class="embed-frame" data-title="Try it here: change a gain and press Run, or set kd to 0 and watch the plant overshoot and wilt."><img src="../assets/img/root-locus/preview-poster.webp" alt="" loading="lazy"><a class="embed-start" href="../play/root-locus/preview.html">Try it</a><p class="embed-narrow">Open this page on a computer to try it here.</p></div><figcaption>Try it here: change a gain and press Run, or set kd to 0 and watch the plant overshoot and wilt. It runs in Chrome or Edge on a computer, and nothing is saved</figcaption></figure>
+      <figure class="embed"><div class="embed-frame" data-title="Try it here: change a gain and press Run, or set kd to 0 and watch the plant overshoot and wilt."><img src="../assets/img/root-locus/preview-poster.webp" alt="" loading="lazy"><a class="embed-start" href="../play/root-locus/preview">Try it</a><p class="embed-narrow">Open this page on a computer to try it here.</p></div><figcaption>Try it here: change a gain and press Run, or set kd to 0 and watch the plant overshoot and wilt. It runs in Chrome or Edge on a computer, and nothing is saved</figcaption></figure>
       <h2>The idea</h2>
       <p>The player writes Python-like scripts that drive a bot, Lumen, around a plot of plants. Each one is a plant in the control-theory sense: a small dynamic system that only grows while the script holds its output near a setpoint. The script does that by setting the heater in the plant's box. I wanted a game that teaches control the way it is learned in practice: you reach for a new technique only after the old one has visibly failed.</p>
       <h2>How it teaches</h2>
@@ -72,10 +72,10 @@
       <p>I came up with the game and its central idea: control theory as the core mechanic of a programming game. I made most of the design decisions about how it plays and feels, including the learning path, heat as the input that drives every plant, and the bot's name, look and motion. I playtested it throughout. The code, lessons, Field Guide, art and sound were written by Claude, Anthropic's AI model, from written specifications, and each piece was reviewed and tested before it was merged.</p>
       <h2>Status</h2>
       <p>Playable; the balance pass is in progress.</p>
-      <p><strong><a href="../play/root-locus/index.html">Play Root Locus in your browser</a></strong> (Chrome or Edge on a computer). It saves your progress in your own browser and sends nothing anywhere.</p>
+      <p><strong><a href="../play/root-locus/">Play Root Locus in your browser</a></strong> (Chrome or Edge on a computer). It saves your progress in your own browser and sends nothing anywhere.</p>
 
       <nav class="pager">
-        <a href="passport-mini-editor.html">← Guitar tone editor for the Fender Passport Mini amp</a>
+        <a href="passport-mini-editor">← Guitar tone editor for the Fender Passport Mini amp</a>
         <span></span>
       </nav>
     </article>
@@ -85,7 +85,7 @@
   <footer class="site-footer">
     <div class="inner">
       <span>© 2026 Derek Clement</span>
-      <a href="../index.html#projects">All projects</a>
+      <a href="../#projects">All projects</a>
     </div>
   </footer>
 </body>

@@ -50,9 +50,12 @@ def local_target(page: Path, link: str) -> Path | None:
         return None
     if not parts.path:
         return None
-    if parts.path.startswith("/"):   # from the site root (used by 404.html)
-        return (SITE / unquote(parts.path).lstrip("/")).resolve()
-    return (page.parent / unquote(parts.path)).resolve()
+    root = SITE if parts.path.startswith("/") else page.parent   # "/..." is from the site root (used by 404.html)
+    target = (root / unquote(parts.path).lstrip("/")).resolve()
+    if target.is_dir():
+        return target / "index.html"
+    # links to pages have no ".html" (GitHub Pages finds the file)
+    return target if target.exists() else target.with_name(target.name + ".html")
 
 
 def main() -> int:
